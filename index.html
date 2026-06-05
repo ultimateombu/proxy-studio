@@ -1,0 +1,3664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxy Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0e12;
+  --surface: #14161c;
+  --surface2: #1c1f28;
+  --surface3: #242733;
+  --border: #2a2d3a;
+  --border2: #363a4d;
+  --gold: #c9a84c;
+  --gold2: #e8c97a;
+  --text: #e8e9ef;
+  --text2: #9ca3b0;
+  --text3: #5c6272;
+  --green: #4caf50;
+  --red: #e05555;
+  --blue: #4a9eff;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ─── Header ─── */
+.header {
+  background: linear-gradient(135deg, #0d0e12 0%, #14161c 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  padding: 1rem 0;
+  white-space: nowrap;
+}
+.logo span { color: var(--text2); font-weight: 400; }
+.tabs {
+  display: flex;
+  gap: 0;
+  flex: 1;
+}
+.tab-btn {
+  padding: 1rem 1.4rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.tab-btn:hover { color: var(--text2); }
+.tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+.library-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  color: #0d0e12;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* ─── Layout ─── */
+.page { display: none; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ─── Section cards ─── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.panel-title {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ─── Upload zones ─── */
+.upload-zone {
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 1.75rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--surface2);
+  transition: border-color 0.2s, background 0.2s;
+}
+.upload-zone:hover, .upload-zone.drag {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.05);
+}
+.upload-zone .uz-icon { font-size: 26px; margin-bottom: 8px; display: block; }
+.upload-zone p { font-size: 13px; color: var(--text2); margin: 0; }
+.upload-zone p.sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ─── Composer compact controls ─── */
+#page-composer .cols > div:first-child .panel {
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: var(--radius);
+}
+#page-composer .cols > div:first-child .panel-title {
+  font-size: 10px;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.4rem;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#page-composer .cols > div:first-child .panel-title::after {
+  content: '▾';
+  font-size: 10px;
+  color: var(--text3);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+#page-composer .cols > div:first-child .panel.collapsed .panel-title::after {
+  transform: rotate(-90deg);
+}
+#page-composer .cols > div:first-child .panel.collapsed .panel-body {
+  display: none;
+}
+#page-composer .cols > div:first-child .upload-zone {
+  padding: 0.6rem 0.5rem;
+}
+#page-composer .cols > div:first-child .upload-zone .uz-icon { font-size: 18px; margin-bottom: 4px; }
+#page-composer .cols > div:first-child .upload-zone p { font-size: 11px; }
+#page-composer .cols > div:first-child .upload-zone p.sub { font-size: 10px; }
+#page-composer .cols > div:first-child .art-controls { gap: 0.4rem; }
+#page-composer .cols > div:first-child .art-ctrl label { font-size: 10px; }
+#page-composer .cols > div:first-child .art-ctrl input[type=number] { padding: 2px 4px; font-size: 11px; }
+#page-composer .cols > div:first-child .control-row { margin-bottom: 0.4rem; gap: 8px; }
+#page-composer .cols > div:first-child .ctrl-label { font-size: 11px; min-width: 70px; }
+#page-composer .cols > div:first-child .btn-row { gap: 4px; }
+#page-composer .cols > div:first-child .btn { padding: 4px 10px; font-size: 11px; }
+#page-composer .cols > div:first-child .status-line { font-size: 10px; margin-top: 0.3rem; }
+#page-composer .cols > div:first-child .seg button { padding: 3px 8px; font-size: 11px; }
+#page-composer .cols > div:first-child input[type=text],
+#page-composer .cols > div:first-child input[type=number],
+#page-composer .cols > div:first-child select { padding: 3px 6px; font-size: 11px; }
+
+
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0.9rem;
+}
+.control-row:last-child { margin-bottom: 0; }
+.ctrl-label { font-size: 12px; color: var(--text2); min-width: 100px; }
+.ctrl-val { font-size: 12px; font-weight: 600; color: var(--gold2); min-width: 52px; }
+input[type=range] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--gold);
+  height: 3px;
+  cursor: pointer;
+}
+input[type=color] {
+  width: 34px; height: 34px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 2px;
+  background: var(--surface2);
+}
+input[type=text], input[type=number] {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 7px 10px;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.2s;
+}
+input[type=text]:focus, input[type=number]:focus { border-color: var(--gold); }
+.seg {
+  display: flex;
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.seg button {
+  flex: 1; padding: 6px 12px; font-size: 12px; font-family: 'Inter', sans-serif;
+  border: none; background: transparent; cursor: pointer; color: var(--text3);
+  transition: background 0.15s, color 0.15s;
+}
+.seg button.active { background: var(--surface3); color: var(--gold2); font-weight: 500; }
+.btn.active { background: var(--surface3); border-color: var(--gold); color: var(--gold2); }
+
+/* ─── Buttons ─── */
+.btn {
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  border-radius: 7px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { background: var(--surface3); border-color: var(--border); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn.gold {
+  background: var(--gold);
+  color: #0d0e12;
+  border-color: var(--gold);
+  font-weight: 600;
+}
+.btn.gold:hover { background: var(--gold2); border-color: var(--gold2); }
+.btn.danger { border-color: var(--red); color: var(--red); }
+.btn.danger:hover { background: rgba(224,85,85,0.1); }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ─── Progress ─── */
+.progress-wrap { height: 3px; background: var(--border); border-radius: 2px; margin: 0.75rem 0; display: none; }
+.progress-bar { height: 100%; background: var(--gold); border-radius: 2px; width: 0%; transition: width 0.2s; }
+.status-line { font-size: 12px; color: var(--text3); padding: 0.3rem 0; min-height: 1.4em; }
+
+/* ─── Two-col layout ─── */
+.cols { display: grid; grid-template-columns: 300px 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+
+/* ─── Art replacer preview ─── */
+.composer-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111;
+}
+.composer-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.composer-placeholder {
+  color: var(--text3);
+  font-size: 13px;
+  text-align: center;
+  padding: 2rem;
+}
+
+/* ─── Artwork position controls ─── */
+.art-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.art-ctrl { display: flex; flex-direction: column; gap: 4px; }
+.art-ctrl label { font-size: 11px; color: var(--text3); }
+.art-ctrl input[type=number] { width: 100%; }
+
+/* ─── Library grid ─── */
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+.lib-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+  position: relative;
+}
+.lib-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.lib-card.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,168,76,0.3); }
+.lib-card img { width: 100%; display: block; aspect-ratio: 5/7; object-fit: cover; }
+.lib-card .lib-info {
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+.lib-card .lib-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lib-card .lib-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+.lib-tag.normal { background: rgba(74,158,255,0.15); color: var(--blue); }
+.lib-tag.borderless { background: rgba(201,168,76,0.15); color: var(--gold2); }
+.lib-card .lib-del {
+  position: absolute; top: 5px; right: 5px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border: none; cursor: pointer; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+  opacity: 0;
+}
+.lib-card .lib-dl {
+  position: absolute; top: 5px; right: 29px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border: none; cursor: pointer; font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+  opacity: 0;
+}
+.lib-card:hover .lib-del { opacity: 1; }
+.lib-card:hover .lib-dl  { opacity: 1; }
+.lib-card .lib-del:hover { background: rgba(224,85,85,0.85); }
+.lib-card .lib-dl:hover  { background: rgba(60,130,220,0.85); }
+.lib-empty {
+  text-align: center;
+  color: var(--text3);
+  font-size: 13px;
+  padding: 2.5rem;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* ─── Bleed grid ─── */
+.bleed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+.bleed-thumb {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.bleed-thumb img { width: 100%; display: block; aspect-ratio: 5/7; object-fit: cover; }
+.bleed-thumb .th-name {
+  font-size: 10px; color: var(--text2);
+  padding: 4px 6px;
+  border-top: 1px solid var(--border);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bleed-thumb .th-del {
+  position: absolute; top: 4px; right: 4px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(0,0,0,0.6); color: #fff; border: none;
+  cursor: pointer; font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.15s, background 0.15s;
+}
+.bleed-thumb:hover .th-del { opacity: 1; }
+.bleed-thumb .th-del:hover { background: rgba(224,85,85,0.8); }
+.bleed-thumb.done { outline: 2px solid var(--green); }
+.bleed-thumb .th-badge {
+  position: absolute; bottom: 22px; left: 0; right: 0;
+  background: rgba(76,175,80,0.88);
+  color: #fff; font-size: 10px; text-align: center; padding: 2px 0;
+}
+.lib-source-tag {
+  position: absolute; top: 4px; left: 4px;
+  background: rgba(201,168,76,0.85);
+  color: #0d0e12; font-size: 9px; font-weight: 700;
+  padding: 1px 5px; border-radius: 3px;
+  letter-spacing: 0.03em;
+}
+
+canvas { display: none; }
+</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    // Register service worker for offline caching of CDN resources
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Proxy<span>Studio</span></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('library')">⊞ Library <span class="library-badge" id="libBadge">0</span></button>
+    <button class="tab-btn" onclick="showTab('composer')">✦ Card Editor</button>
+    <button class="tab-btn" onclick="showTab('bleed')">⊡ Bleed Tool</button>
+    <button class="tab-btn" onclick="showTab('pdfexport')">⎙ PDF Exporter</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ LIBRARY ═══ -->
+<div class="page active" id="page-library">
+  <div class="panel">
+    <div class="panel-title">Card Library</div>
+    <div class="btn-row" style="margin-bottom:0.75rem;">
+      <button class="btn" onclick="exportLibraryFile()">⬇ Export Library</button>
+      <button class="btn" onclick="document.getElementById('importLibFileInput').click()">⬆ Import Library</button>
+      <input type="file" id="importLibFileInput" accept=".json" style="display:none" onchange="importLibraryFile(this)">
+    </div>
+    <div class="lib-grid" id="libGrid">
+      <div class="lib-empty" id="libEmpty">No cards saved yet.<br>Use the Art Replacer or import cards directly below.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Import Cards to Library</div>
+    <div class="cols">
+      <div>
+        <div class="upload-zone" id="libDropzone">
+          <span class="uz-icon">⬆</span>
+          <p>Click or drag card images here</p>
+          <p class="sub">PNG, JPG, WebP — multiple allowed</p>
+          <input type="file" id="libFileInput" accept="image/*" multiple style="display:none">
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="control-row" style="margin-bottom:0;">
+          <label class="ctrl-label">Card name</label>
+          <input type="text" id="libImportName" placeholder="Leave blank to use filename" style="flex:1;">
+        </div>
+        <div class="control-row" style="margin-bottom:0;">
+          <label class="ctrl-label">Border type</label>
+          <div class="seg">
+            <button class="active" id="libBtnNormal" onclick="setLibBorderMode('normal')">Normal</button>
+            <button id="libBtnBorderless" onclick="setLibBorderMode('borderless')">Borderless</button>
+          </div>
+        </div>
+        <button class="btn gold" id="libImportBtn" disabled onclick="importToLibrary()">Save to Library</button>
+        <p class="status-line" id="libStatus"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ COMPOSER ═══ -->
+<div class="page" id="page-composer">
+  <div class="cols">
+    <div>
+      <div class="panel collapsed">
+        <div class="panel-title" onclick="togglePanel(this)">Card Template</div>
+        <div class="panel-body">
+        <div class="upload-zone" id="tplDropzone">
+          <span class="uz-icon">🃏</span>
+          <p>Upload card template</p>
+          <p class="sub">The existing card image you want to modify</p>
+          <input type="file" id="tplFileInput" accept="image/*" style="display:none">
+        </div>
+        <div style="margin-top:1rem;">
+          <span style="font-size:12px;color:var(--text3);">— or pick from library —</span>
+          <div class="lib-grid" id="tplLibPicker" style="margin-top:0.5rem;max-height:240px;overflow-y:auto;grid-template-columns:repeat(3,1fr);gap:0.3rem;"></div>
+        </div>
+        </div>
+      </div>
+
+      <div class="panel collapsed">
+        <div class="panel-title" onclick="togglePanel(this)">New Artwork</div>
+        <div class="panel-body">
+        <div class="upload-zone" id="artDropzone">
+          <span class="uz-icon">🖼</span>
+          <p>Upload replacement artwork</p>
+          <p class="sub">Will fill the art region you define on the card</p>
+          <input type="file" id="artFileInput" accept="image/*" style="display:none">
+        </div>
+        </div>
+      </div>
+
+      <div class="panel collapsed" id="artRegionPanel">
+        <div class="panel-title" onclick="togglePanel(this)">Art Region <span style="font-family:Inter,sans-serif;font-weight:400;font-size:11px;color:var(--text3);text-transform:none;letter-spacing:0;">— drag on preview to set</span></div>
+        <div class="panel-body">
+        <div class="art-controls">
+          <div class="art-ctrl">
+            <label>Region X (px)</label>
+            <input type="number" id="regionX" value="0" oninput="renderComposer()">
+          </div>
+          <div class="art-ctrl">
+            <label>Region Y (px)</label>
+            <input type="number" id="regionY" value="0" oninput="renderComposer()">
+          </div>
+          <div class="art-ctrl">
+            <label>Region W (px)</label>
+            <input type="number" id="regionW" value="0" oninput="renderComposer()">
+          </div>
+          <div class="art-ctrl">
+            <label>Region H (px)</label>
+            <input type="number" id="regionH" value="0" oninput="renderComposer()">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:0.75rem;">
+          <button class="btn" onclick="autoDetectArtRegion()">Auto-detect art region</button>
+          <button class="btn" onclick="clearRegion()">Clear region</button>
+        </div>
+
+        <!-- Boundary nudge controls -->
+        <div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:0.75rem;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.05em;">Fine-tune boundaries</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;">
+            <div style="display:flex;align-items:center;gap:0.3rem;">
+              <span style="font-size:11px;color:var(--text2);width:36px;">Top</span>
+              <button class="btn" style="padding:2px 8px;font-size:12px;" onclick="nudgeBoundary('top',-1)">−</button>
+              <button class="btn" style="padding:2px 8px;font-size:12px;" onclick="nudgeBoundary('top',1)">+</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.3rem;">
+              <span style="font-size:11px;color:var(--text2);width:36px;">Bottom</span>
+              <button class="btn" style="padding:2px 8px;font-size:12px;" onclick="nudgeBoundary('bottom',-1)">−</button>
+              <button class="btn" style="padding:2px 8px;font-size:12px;" onclick="nudgeBoundary('bottom',1)">+</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.3rem;">
+              <span style="font-size:11px;color:var(--text2);width:36px;">Left</span>
+              <button class="btn" style="padding:2px 8px;font-size:12px;" onclick="nudgeBoundary('left',-1)">−</button>
+              <button class="btn" style="padding:2px 8px;font-size:12px;" onclick="nudgeBoundary('left',1)">+</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.3rem;">
+              <span style="font-size:11px;color:var(--text2);width:36px;">Right</span>
+              <button class="btn" style="padding:2px 8px;font-size:12px;" onclick="nudgeBoundary('right',-1)">−</button>
+              <button class="btn" style="padding:2px 8px;font-size:12px;" onclick="nudgeBoundary('right',1)">+</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.4rem;">
+            <span style="font-size:11px;color:var(--text2);">Step (px):</span>
+            <input type="number" id="nudgeStep" value="1" min="1" max="50" style="width:50px;padding:2px 6px;font-size:12px;background:var(--surface3);border:1px solid var(--border);border-radius:4px;color:var(--text);">
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="panel collapsed" id="artPosPanel">
+        <div class="panel-title" onclick="togglePanel(this)">Artwork Scale & Position <span style="font-family:Inter,sans-serif;font-weight:400;font-size:11px;color:var(--text3);text-transform:none;letter-spacing:0;">— within region</span></div>
+        <div class="panel-body">
+        <div class="art-controls">
+          <div class="art-ctrl">
+            <label>Scale %</label>
+            <input type="number" id="artScale" value="100" min="10" max="500" oninput="renderComposer()">
+          </div>
+          <div class="art-ctrl">
+            <label>X offset (px)</label>
+            <input type="number" id="artX" value="0" oninput="renderComposer()">
+          </div>
+          <div class="art-ctrl">
+            <label>Y offset (px)</label>
+            <input type="number" id="artY" value="0" oninput="renderComposer()">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:0.75rem;">
+          <button class="btn" onclick="fitArtToRegion()">Fit art to region</button>
+          <button class="btn" onclick="resetArt()">Reset</button>
+        </div>
+        </div>
+      </div>
+
+      <div class="panel collapsed">
+        <div class="panel-title" onclick="togglePanel(this)">Brightness &amp; Contrast</div>
+        <div class="panel-body">
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Apply to</label>
+          <div class="seg">
+            <button id="bcTargetArt"   class="active" onclick="setBCTarget('art')">Art only</button>
+            <button id="bcTargetWhole" onclick="setBCTarget('whole')">Whole card</button>
+          </div>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Brightness</label>
+          <input type="range" id="bcBrightness" min="-100" max="100" value="0"
+            oninput="document.getElementById('bcBrightnessVal').textContent=this.value;renderComposer()">
+          <span class="ctrl-val" id="bcBrightnessVal">0</span>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Contrast</label>
+          <input type="range" id="bcContrast" min="-100" max="100" value="0"
+            oninput="document.getElementById('bcContrastVal').textContent=this.value;renderComposer()">
+          <span class="ctrl-val" id="bcContrastVal">0</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="resetBC()">Reset</button>
+        </div>
+        </div>
+      </div>
+
+      <div class="panel collapsed">
+        <div class="panel-title" onclick="togglePanel(this)">Set Symbol Removal</div>
+        <div class="panel-body">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:0.5rem;">1. Lasso sample texture. 2. Lasso fill region.</div>
+        <div class="btn-row" style="margin-bottom:0.4rem;">
+          <button class="btn" id="sampleToolBtn" onclick="setSymbolTool('sample')">⛾ Sample</button>
+          <button class="btn" id="eraseToolBtn"  onclick="setSymbolTool('erase')">✂ Fill</button>
+          <button class="btn" onclick="undoSymbolBrush()">↩ Undo</button>
+          <button class="btn" id="symRestoreBtn" onclick="restoreSymbolBrush()">↺ Restore</button>
+        </div>
+        <div class="control-row">
+          <label class="ctrl-label">Feather</label>
+          <input type="range" id="brushFeather" min="0" max="40" value="0" oninput="document.getElementById('brushFeatherVal').textContent=this.value+'%'">
+          <span class="ctrl-val" id="brushFeatherVal">0%</span>
+        </div>
+        <p class="status-line" id="symbolStatus">Select Sample tool, then lasso a clean type line area.</p>
+        </div>
+      </div>
+
+      <div class="panel collapsed">
+        <div class="panel-title" onclick="togglePanel(this)">Text 1</div>
+        <div class="panel-body">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:0.5rem;">Draw a region to fill with black and add white text.</div>
+        <div class="btn-row" style="margin-bottom:0.4rem;">
+          <button class="btn" id="textRegionBtn" onclick="setTextRegionTool(1)">⬚ Draw Region</button>
+          <button class="btn" id="textRegionClearBtn" onclick="clearTextRegion(1)">✕ Clear</button>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Template</label>
+          <select id="textTemplate1" style="flex:1;" onchange="loadTextTemplate(1)">
+            <option value="">— load template —</option>
+          </select>
+          <button class="btn" style="padding:2px 7px;font-size:11px;margin-left:3px;" onclick="saveTextTemplate(1)" title="Save current settings as template">💾</button>
+          <button class="btn" style="padding:2px 7px;font-size:11px;" onclick="deleteTextTemplate(1)" title="Delete selected template">🗑</button>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Font</label>
+          <select id="textRegionFont1" onchange="renderTextRegion(1)" style="flex:1;">
+            <option value="Cinzel,serif" selected>Cinzel (classic)</option>
+            <option value="serif">Serif</option>
+            <option value="sans-serif">Sans-serif</option>
+            <option value="'Times New Roman',serif">Times New Roman</option>
+            <option value="Georgia,serif">Georgia</option>
+            <option value="'Arial',sans-serif">Arial</option>
+            <option value="'Palatino Linotype',serif">Palatino</option>
+          </select>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Size</label>
+          <input type="range" id="textRegionSize1" min="8" max="72" value="24" oninput="document.getElementById('textRegionSizeVal1').textContent=this.value+'px';renderTextRegion(1)">
+          <span class="ctrl-val" id="textRegionSizeVal1">24px</span>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Align</label>
+          <div class="seg">
+            <button id="txtAlign1L" class="active" onclick="setTextAlign(1,'left')">L</button>
+            <button id="txtAlign1C" onclick="setTextAlign(1,'center')">C</button>
+            <button id="txtAlign1R" onclick="setTextAlign(1,'right')">R</button>
+          </div>
+        </div>
+        <textarea id="textRegionContent1" rows="3" placeholder="Enter text here…&#10;Press Enter for new lines."
+          style="width:100%;box-sizing:border-box;background:var(--surface3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;padding:4px 6px;resize:vertical;margin-top:0.3rem;"
+          oninput="renderTextRegion(1)"></textarea>
+        <div style="margin-top:0.4rem;display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;">
+          <div style="display:flex;align-items:center;gap:0.25rem;">
+            <span style="font-size:10px;color:var(--text2);width:10px;">X</span>
+            <button class="btn" style="padding:1px 7px;font-size:12px;" onclick="nudgeText(1,'x',-5)">−</button>
+            <button class="btn" style="padding:1px 7px;font-size:12px;" onclick="nudgeText(1,'x',5)">+</button>
+            <span style="font-size:10px;color:var(--text3);" id="textOffset1X">0</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.25rem;">
+            <span style="font-size:10px;color:var(--text2);width:10px;">Y</span>
+            <button class="btn" style="padding:1px 7px;font-size:12px;" onclick="nudgeText(1,'y',-5)">−</button>
+            <button class="btn" style="padding:1px 7px;font-size:12px;" onclick="nudgeText(1,'y',5)">+</button>
+            <span style="font-size:10px;color:var(--text3);" id="textOffset1Y">0</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="panel collapsed">
+        <div class="panel-title" onclick="togglePanel(this)">Text 2</div>
+        <div class="panel-body">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:0.5rem;">Draw a region to fill with black and add white text.</div>
+        <div class="btn-row" style="margin-bottom:0.4rem;">
+          <button class="btn" id="textRegionBtn2" onclick="setTextRegionTool(2)">⬚ Draw Region</button>
+          <button class="btn" id="textRegionClearBtn2" onclick="clearTextRegion(2)">✕ Clear</button>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Template</label>
+          <select id="textTemplate2" style="flex:1;" onchange="loadTextTemplate(2)">
+            <option value="">— load template —</option>
+          </select>
+          <button class="btn" style="padding:2px 7px;font-size:11px;margin-left:3px;" onclick="saveTextTemplate(2)" title="Save current settings as template">💾</button>
+          <button class="btn" style="padding:2px 7px;font-size:11px;" onclick="deleteTextTemplate(2)" title="Delete selected template">🗑</button>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Font</label>
+          <select id="textRegionFont2" onchange="renderTextRegion(2)" style="flex:1;">
+            <option value="Cinzel,serif" selected>Cinzel (classic)</option>
+            <option value="serif">Serif</option>
+            <option value="sans-serif">Sans-serif</option>
+            <option value="'Times New Roman',serif">Times New Roman</option>
+            <option value="Georgia,serif">Georgia</option>
+            <option value="'Arial',sans-serif">Arial</option>
+            <option value="'Palatino Linotype',serif">Palatino</option>
+          </select>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Size</label>
+          <input type="range" id="textRegionSize2" min="8" max="72" value="24" oninput="document.getElementById('textRegionSizeVal2').textContent=this.value+'px';renderTextRegion(2)">
+          <span class="ctrl-val" id="textRegionSizeVal2">24px</span>
+        </div>
+        <div class="control-row" style="margin-bottom:0.3rem;">
+          <label class="ctrl-label">Align</label>
+          <div class="seg">
+            <button id="txtAlign2L" class="active" onclick="setTextAlign(2,'left')">L</button>
+            <button id="txtAlign2C" onclick="setTextAlign(2,'center')">C</button>
+            <button id="txtAlign2R" onclick="setTextAlign(2,'right')">R</button>
+          </div>
+        </div>
+        <textarea id="textRegionContent2" rows="3" placeholder="Enter text here…&#10;Press Enter for new lines."
+          style="width:100%;box-sizing:border-box;background:var(--surface3);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;padding:4px 6px;resize:vertical;margin-top:0.3rem;"
+          oninput="renderTextRegion(2)"></textarea>
+        <div style="margin-top:0.4rem;display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;">
+          <div style="display:flex;align-items:center;gap:0.25rem;">
+            <span style="font-size:10px;color:var(--text2);width:10px;">X</span>
+            <button class="btn" style="padding:1px 7px;font-size:12px;" onclick="nudgeText(2,'x',-5)">−</button>
+            <button class="btn" style="padding:1px 7px;font-size:12px;" onclick="nudgeText(2,'x',5)">+</button>
+            <span style="font-size:10px;color:var(--text3);" id="textOffset2X">0</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.25rem;">
+            <span style="font-size:10px;color:var(--text2);width:10px;">Y</span>
+            <button class="btn" style="padding:1px 7px;font-size:12px;" onclick="nudgeText(2,'y',-5)">−</button>
+            <button class="btn" style="padding:1px 7px;font-size:12px;" onclick="nudgeText(2,'y',5)">+</button>
+            <span style="font-size:10px;color:var(--text3);" id="textOffset2Y">0</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="panel collapsed">
+        <div class="panel-title" onclick="togglePanel(this)">Save & Export</div>
+        <div class="panel-body">
+        <div class="control-row">
+          <label class="ctrl-label">Card name</label>
+          <input type="text" id="compCardName" placeholder="Card name…" style="flex:1;">
+        </div>
+        <div class="control-row">
+          <label class="ctrl-label">Border type</label>
+          <div class="seg">
+            <button class="active" id="compBtnNormal" onclick="setCompBorderMode('normal')">Normal</button>
+            <button id="compBtnBorderless" onclick="setCompBorderMode('borderless')">Borderless</button>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:0.5rem;">
+          <button class="btn gold" id="saveToLibBtn" disabled onclick="saveComposedToLibrary()">✦ Save</button>
+          <button class="btn" id="exportComposedBtn" disabled onclick="exportComposed()">⬇ Export</button>
+        </div>
+        <p class="status-line" id="compStatus"></p>
+        </div>
+      </div>
+    </div>
+
+    <div style="position:sticky;top:60px;align-self:start;">
+      <div class="panel">
+        <div class="panel-title">Preview <span style="font-family:Inter,sans-serif;font-weight:400;font-size:11px;color:var(--text3);text-transform:none;letter-spacing:0;" id="dragHint">— drag to define art region</span></div>
+        <div class="composer-wrap" id="composerWrap" style="position:relative;">
+          <div class="composer-placeholder" id="composerPlaceholder">Upload a card template to begin</div>
+          <canvas id="lassoOverlayCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none;z-index:10;"></canvas>
+        </div>
+        <canvas id="composerCanvas" style="display:none;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ BLEED ═══ -->
+<div class="page" id="page-bleed">
+  <div class="cols">
+    <div>
+      <div class="panel">
+        <div class="panel-title">Bleed Settings</div>
+        <div class="control-row">
+          <label class="ctrl-label">Bleed width</label>
+          <input type="range" id="bleedSlider" min="0" max="3" step="0.01" value="1.57" style="flex:1;min-width:0;">
+          <span class="ctrl-val" id="bleedVal" style="min-width:42px;text-align:right;">1.57 mm</span>
+        </div>
+        <div class="control-row">
+          <label class="ctrl-label">Style</label>
+          <div class="seg">
+            <button class="active" id="bleedBtnExtend" onclick="setBleedMode('extend')">Extend art</button>
+            <button id="bleedBtnSolid" onclick="setBleedMode('solid')">Solid color</button>
+          </div>
+        </div>
+        <div class="control-row" id="bleedColorRow" style="display:none;">
+          <label class="ctrl-label">Color</label>
+          <input type="color" id="bleedColorPick" value="#000000">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Add from Library</div>
+        <div class="lib-grid" id="bleedLibPicker" style="max-height:280px;overflow-y:auto;grid-template-columns:repeat(3,1fr);gap:0.3rem;"></div>
+        <button class="btn" style="margin-top:0.75rem;width:100%;" onclick="addAllFromLib()">Add all library cards</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Upload New Cards</div>
+        <div class="upload-zone" id="bleedDropzone">
+          <span class="uz-icon">⬆</span>
+          <p>Click or drag card images here</p>
+          <p class="sub">PNG, JPG, WebP — up to 36 at once</p>
+          <input type="file" id="bleedFileInput" accept="image/*" multiple style="display:none">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">Queue <span id="bleedQueueCount" style="color:var(--text3);font-family:Inter,sans-serif;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;">(0 cards)</span></div>
+        <div class="bleed-grid" id="bleedGrid"></div>
+        <div class="btn-row" style="margin-top:0.5rem;">
+          <button class="btn danger" id="bleedClearBtn" disabled onclick="bleedClearAll()">Clear all</button>
+          <button class="btn gold" id="bleedDownloadBtn" disabled onclick="bleedDownloadAll()">⬇ Download all as ZIP</button>
+        </div>
+        <div class="progress-wrap" id="bleedProgressWrap"><div class="progress-bar" id="bleedProgressBar"></div></div>
+        <p class="status-line" id="bleedStatus">No cards in queue.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ PDF EXPORTER ═══ -->
+<div class="page" id="page-pdfexport">
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:1rem;align-items:start;">
+
+    <!-- Left: controls -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">Page Settings</div>
+        <div class="control-row"><label class="ctrl-label" style="min-width:90px;">Page W (px)</label><input type="number" id="pdfPageW" value="5100" style="flex:1;min-width:0;"></div>
+        <div class="control-row"><label class="ctrl-label" style="min-width:90px;">Page H (px)</label><input type="number" id="pdfPageH" value="6600" style="flex:1;min-width:0;"></div>
+        <div class="control-row"><label class="ctrl-label" style="min-width:90px;">Card W (px)</label><input type="number" id="pdfCardW" value="1488" style="flex:1;min-width:0;"></div>
+        <div class="control-row"><label class="ctrl-label" style="min-width:90px;">Card H (px)</label><input type="number" id="pdfCardH" value="2079" style="flex:1;min-width:0;"></div>
+        <div class="control-row"><label class="ctrl-label" style="min-width:90px;">H Margin (px)</label><input type="number" id="pdfMarginH" value="2" style="flex:1;min-width:0;"></div>
+        <div class="control-row"><label class="ctrl-label" style="min-width:90px;">V Margin (px)</label><input type="number" id="pdfMarginV" value="2" style="flex:1;min-width:0;"></div>
+        <div class="btn-row" style="margin-top:0.5rem;">
+          <button class="btn" onclick="updatePdfPreview()">↺ Update Preview</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Bleed Edges</div>
+        <div class="control-row">
+          <label class="ctrl-label">Include bleed</label>
+          <div class="seg">
+            <button id="pdfBleedOff" class="active" onclick="setPdfBleed(false)">Off</button>
+            <button id="pdfBleedOn" onclick="setPdfBleed(true)">On</button>
+          </div>
+        </div>
+        <div id="pdfBleedControls" style="display:none;margin-top:0.5rem;">
+          <div class="control-row"><label class="ctrl-label">Bleed (mm)</label>
+            <input type="range" id="pdfBleedSlider" min="0" max="3" step="0.01" value="1.57"
+              oninput="document.getElementById('pdfBleedVal').textContent=parseFloat(this.value).toFixed(2)+'mm'">
+            <span class="ctrl-val" id="pdfBleedVal">1.57mm</span>
+          </div>
+          <div class="control-row"><label class="ctrl-label">Mode</label>
+            <div class="seg">
+              <button id="pdfBleedExtend" class="active" onclick="setPdfBleedMode('extend')">Extend</button>
+              <button id="pdfBleedMirror" onclick="setPdfBleedMode('mirror')">Mirror</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Cut Guides</div>
+        <div class="control-row">
+          <label class="ctrl-label">Include guides</label>
+          <div class="seg">
+            <button id="pdfGuidesOff" class="active" onclick="setPdfGuides(false)">Off</button>
+            <button id="pdfGuidesOn" onclick="setPdfGuides(true)">On</button>
+          </div>
+        </div>
+        <div id="pdfGuideControls" style="display:none;margin-top:0.4rem;">
+          <div class="control-row" style="margin-bottom:0.3rem;">
+            <label class="ctrl-label">Mark color</label>
+            <div class="seg">
+              <button id="pdfGuideColorCyan" class="active" onclick="setPdfGuideColor('cyan')">Cyan</button>
+              <button id="pdfGuideColorPink" onclick="setPdfGuideColor('pink')">Pink/Green</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <label class="ctrl-label">Mark length</label>
+            <input type="range" id="pdfGuideLen" min="10" max="80" value="30"
+              oninput="document.getElementById('pdfGuideLenVal').textContent=this.value+'px'">
+            <span class="ctrl-val" id="pdfGuideLenVal">30px</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Select Cards (up to 9)</div>
+        <div id="pdfCardPicker" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.3rem;margin-bottom:0.5rem;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Export</div>
+        <button class="btn gold" onclick="exportPdf()" style="width:100%;padding:8px;">⎙ Export PDF</button>
+        <p class="status-line" id="pdfStatus" style="margin-top:0.4rem;"></p>
+      </div>
+    </div>
+
+    <!-- Right: preview only -->
+    <div style="position:sticky;top:60px;align-self:start;">
+      <div class="panel">
+        <div class="panel-title">Layout Preview</div>
+        <canvas id="pdfPreviewCanvas" style="width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:4px;background:#222;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+const CARD_W_IN = 2.5, CARD_H_IN = 3.5, EXPORT_DPI = 900;
+const CARD_W_PX = Math.round(CARD_W_IN * EXPORT_DPI);
+const CARD_H_PX = Math.round(CARD_H_IN * EXPORT_DPI);
+const MM_TO_PX = EXPORT_DPI / 25.4;
+const STORAGE_KEY = 'proxyStudio_library_v1';
+
+let library = []; // [{id, name, border, dataUrl, img}]
+let libBorderMode = 'normal';
+let compBorderMode = 'normal';
+let bleedMode = 'extend';
+
+// Composer state
+let tplImg = null, artImg = null;
+
+// Bleed queue
+let bleedQueue = []; // [{name, img, fromLib}]
+
+// Lib import staging
+let libStagedFiles = [];
+
+// ═══════════════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'composer') renderTplLibPicker();
+  if (id === 'bleed') renderBleedLibPicker();
+  if (id === 'pdfexport') renderPdfCardPicker();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LIBRARY PERSISTENCE
+// ═══════════════════════════════════════════════════════════════
+// ── Library Export / Import ────────────────────────────────────
+function exportLibraryFile() {
+  if (!library.length) { alert('Library is empty.'); return; }
+  const data = JSON.stringify(
+    library.map(({ id, name, border, dataUrl }) => ({ id, name, border, dataUrl }))
+  );
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'proxy_studio_library_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importLibraryFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!Array.isArray(parsed)) throw new Error('Invalid format');
+      const added = [];
+      parsed.forEach(item => {
+        if (!item.dataUrl || !item.name) return;
+        // Skip duplicates by id
+        if (library.find(c => c.id === item.id)) return;
+        const img = new Image(); img.src = item.dataUrl;
+        library.push({ id: item.id || Date.now() + Math.random(), name: item.name, border: item.border || 'normal', dataUrl: item.dataUrl, img });
+        added.push(item.name);
+      });
+      saveLibrary();
+      renderLibrary();
+      renderTplLibPicker();
+      renderBleedLibPicker();
+      updateLibBadge();
+      alert(`Imported ${added.length} card(s) successfully.`);
+    } catch(err) {
+      alert('Failed to import library: ' + err.message);
+    }
+    input.value = ''; // reset so same file can be re-imported
+  };
+  reader.readAsText(file);
+}
+
+
+function loadLibrary() {
+  // Now loaded from IndexedDB — this is kept for backward compat migration
+  // Try to migrate any existing localStorage data to IndexedDB
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.length) {
+        library = parsed.map(item => {
+          const img = new Image(); img.src = item.dataUrl;
+          return { ...item, img };
+        });
+        saveLibrary(); // migrate to IndexedDB
+        localStorage.removeItem(STORAGE_KEY); // clear old storage
+        renderLibrary(); updateLibBadge();
+        return;
+      }
+    }
+  } catch(e) {}
+  // Load from IndexedDB
+  loadLibraryFromDB();
+}
+
+// ── Library persistence via IndexedDB (no size limit) ─────────
+const DB_NAME = 'ProxyStudioDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'library';
+let _db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (_db) return resolve(_db);
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = e => { _db = e.target.result; resolve(_db); };
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+async function saveLibrary() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const store = tx.objectStore(STORE_NAME);
+    // Clear and rewrite all cards
+    store.clear();
+    library.forEach(({ id, name, border, dataUrl }) => {
+      store.put({ id, name, border, dataUrl });
+    });
+    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+  } catch(e) {
+    console.warn('Library save failed:', e);
+  }
+}
+
+async function loadLibraryFromDB() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.getAll();
+    const items = await new Promise((res, rej) => {
+      req.onsuccess = () => res(req.result);
+      req.onerror   = rej;
+    });
+    library = items.map(item => {
+      const img = new Image();
+      img.src = item.dataUrl;
+      return { ...item, img };
+    });
+    renderLibrary();
+    renderTplLibPicker();
+    renderBleedLibPicker();
+    updateLibBadge();
+  } catch(e) {
+    console.warn('Library load failed:', e);
+    library = [];
+  }
+}
+
+function addToLibrary(name, border, dataUrl) {
+  const img = new Image();
+  img.src = dataUrl;
+  const card = { id: Date.now() + Math.random(), name, border, dataUrl, img };
+  library.push(card);
+  saveLibrary();
+  renderLibrary();
+  renderTplLibPicker();
+  renderBleedLibPicker();
+  updateLibBadge();
+  return card;
+}
+
+function downloadLibCard(id) {
+  const card = library.find(c => c.id === id);
+  if (!card) return;
+  const link = document.createElement('a');
+  link.download = (card.name || 'card').replace(/\s+/g, '_') + '.png';
+  link.href = card.dataUrl;
+  link.click();
+}
+
+function removeFromLibrary(id) {
+  library = library.filter(c => c.id !== id);
+  saveLibrary();
+  renderLibrary();
+  renderTplLibPicker();
+  renderBleedLibPicker();
+  updateLibBadge();
+}
+
+function updateLibBadge() {
+  document.getElementById('libBadge').textContent = library.length;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LIBRARY PAGE
+// ═══════════════════════════════════════════════════════════════
+function renderLibrary() {
+  const grid = document.getElementById('libGrid');
+  const empty = document.getElementById('libEmpty');
+  grid.innerHTML = '';
+  if (library.length === 0) {
+    grid.appendChild(empty || (() => {
+      const d = document.createElement('div');
+      d.className = 'lib-empty';
+      d.id = 'libEmpty';
+      d.innerHTML = 'No cards saved yet.<br>Use the Art Replacer or import cards directly below.';
+      return d;
+    })());
+    return;
+  }
+  library.forEach(card => {
+    const el = document.createElement('div');
+    el.className = 'lib-card';
+    el.innerHTML = `
+      <img src="${card.dataUrl}" alt="${card.name}">
+      <div class="lib-info">
+        <div class="lib-name" title="${card.name}">${card.name}</div>
+        <div class="lib-tag ${card.border}">${card.border === 'normal' ? 'Normal' : 'Borderless'}</div>
+      </div>
+      <button class="lib-dl" title="Download" onclick="downloadLibCard(${card.id})">⬇</button>
+      <button class="lib-del" title="Remove" onclick="removeFromLibrary(${card.id})">✕</button>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+// Library import
+setupUploadZone('libDropzone', 'libFileInput', true, files => {
+  libStagedFiles = files;
+  document.getElementById('libImportBtn').disabled = files.length === 0;
+  document.getElementById('libStatus').textContent = files.length
+    ? `${files.length} image${files.length>1?'s':''} ready to import.`
+    : '';
+});
+
+function setLibBorderMode(m) {
+  libBorderMode = m;
+  document.getElementById('libBtnNormal').classList.toggle('active', m === 'normal');
+  document.getElementById('libBtnBorderless').classList.toggle('active', m === 'borderless');
+}
+
+async function importToLibrary() {
+  if (!libStagedFiles.length) return;
+  const nameOverride = document.getElementById('libImportName').value.trim();
+  let count = 0;
+  for (const file of libStagedFiles) {
+    const dataUrl = await fileToDataUrl(file);
+    const name = nameOverride || file.name.replace(/\.[^.]+$/, '');
+    addToLibrary(name, libBorderMode, dataUrl);
+    count++;
+  }
+  libStagedFiles = [];
+  document.getElementById('libImportBtn').disabled = true;
+  document.getElementById('libImportName').value = '';
+  document.getElementById('libStatus').textContent = `✓ Saved ${count} card${count>1?'s':''} to library.`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  COMPOSER (ART REPLACER)
+// ═══════════════════════════════════════════════════════════════
+
+// Art region in card-image pixel coords
+let artRegion = { x: 0, y: 0, w: 0, h: 0 };
+// Drag state for defining region on the preview canvas
+let drag = { active: false, startX: 0, startY: 0 };
+
+// Auto-detect and crop extra black border from an uncropped template image.
+// Target border proportions (from reference cropped proxy format):
+//   left/right: 3.95% of card content width
+//   top:        2.85% of card content height
+//   bottom:     7.75% of card content height
+// If the actual borders are close to these targets (within 1.5%), the image
+// is already correctly cropped and is returned unchanged.
+// Otherwise, the excess is removed and the correct margins are restored.
+function cropIfNeeded(img) {
+  const W = img.width, H = img.height;
+  const aspect = W / H;
+
+  // If already very close to standard 5:7 card ratio, no crop needed
+  if (Math.abs(aspect - 5/7) < 0.02) return Promise.resolve(img);
+
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+
+  const x0 = Math.round(W * 0.25), x1 = Math.round(W * 0.75);
+  const y0m = Math.round(H * 0.25), y1m = Math.round(H * 0.75);
+
+  function colBright(x) {
+    const d = ctx.getImageData(x, y0m, 1, y1m - y0m).data;
+    let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += (d[i]+d[i+1]+d[i+2])/3;
+    return s / (d.length / 4);
+  }
+
+  // Read middle strip pixels once for all row brightness checks
+  const allPixels = ctx.getImageData(x0, 0, x1 - x0, H).data;
+  const stripW = x1 - x0;
+  function isBrightRowFast(y) {
+    const rowStart = y * stripW * 4;
+    let n = 0;
+    for (let i = rowStart; i < rowStart + stripW * 4; i += 4)
+      if ((allPixels[i]+allPixels[i+1]+allPixels[i+2])/3 > 20) n++;
+    return n > stripW * 0.01;
+  }
+
+  let top = 0, bot = H-1, left = 0, right = W-1;
+  for (let y = 0; y < H/2; y++)     { if (isBrightRowFast(y))  { top   = y; break; } }
+  for (let x = 0; x < W/2; x++)    { if (colBright(x)  > 20)  { left  = x; break; } }
+  for (let x = W-1; x > W/2; x--) { if (colBright(x)  > 20)  { right = x; break; } }
+
+  // Build bright-row segments to find bot, filtering small isolated zones
+  // (e.g. set info text printed in the black border below the card frame)
+  const segments = [];
+  let inSeg = false, segStart = 0;
+  for (let y = top; y < H; y++) {
+    const bright = isBrightRowFast(y);
+    if (bright && !inSeg)  { inSeg = true;  segStart = y; }
+    else if (!bright && inSeg) { inSeg = false; segments.push([segStart, y-1, y-segStart]); }
+  }
+  if (inSeg) segments.push([segStart, H-1, H-segStart]);
+  const cardHest  = (right - left) * 1.4;
+  const minSegLen = Math.round(cardHest * 0.05);
+  const mainSegs  = segments.filter(s => s[2] >= minSegLen);
+  bot = mainSegs.length > 0 ? mainSegs[mainSegs.length - 1][1] : H - 1;
+
+  const cardW = right - left;
+  const cardH = bot - top;
+
+  // Target border fractions (from reference cropped format)
+  const TARGET_LR  = 0.0395; // left & right as fraction of cardW
+  const TARGET_TOP = 0.0285; // top as fraction of cardH
+  const TARGET_BOT = 0.0775; // bottom as fraction of cardH
+  const TOLERANCE  = 0.015;  // ±1.5% — within this, consider already cropped
+
+  const actualLeft  = left         / cardW;
+  const actualRight = (W-1-right)  / cardW;
+  const actualTop   = top          / cardH;
+  const actualBot   = (H-1-bot)    / cardH;
+
+  // If all sides are within tolerance of target, already correctly cropped
+  if (Math.abs(actualLeft  - TARGET_LR)  < TOLERANCE &&
+      Math.abs(actualRight - TARGET_LR)  < TOLERANCE &&
+      Math.abs(actualTop   - TARGET_TOP) < TOLERANCE &&
+      Math.abs(actualBot   - TARGET_BOT) < TOLERANCE) {
+    return Promise.resolve(img);
+  }
+
+  // If the detected borders are all very thin (< 3% of card dims),
+  // or if the card fills nearly the full image (< 5% combined horizontal border),
+  // this is a borderless card — return as-is to avoid size distortion
+  const totalHBorder = actualLeft + actualRight;
+  if ((actualLeft < 0.02 && actualRight < 0.02 && actualTop < 0.02 && actualBot < 0.02) ||
+      totalHBorder < 0.05) {
+    return Promise.resolve(img);
+  }
+
+  // Compute correct margins in pixels
+  const marginLeft  = Math.round(cardW * TARGET_LR);
+  const marginRight = Math.round(cardW * TARGET_LR);
+  const marginTop   = Math.round(cardH * TARGET_TOP);
+  const marginBot   = Math.round(cardH * TARGET_BOT);
+
+  // Crop to card content then add back correct margins
+  const cropX = left   - marginLeft;
+  const cropY = top    - marginTop;
+  const cropW = cardW  + marginLeft + marginRight;
+  const cropH = cardH  + marginTop  + marginBot;
+
+  const out = document.createElement('canvas');
+  out.width = Math.max(1, cropW);
+  out.height = Math.max(1, cropH);
+  out.getContext('2d').drawImage(img, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+  return new Promise(resolve => {
+    const cropped = new Image();
+    cropped.onload = () => resolve(cropped);
+    cropped.src = out.toDataURL('image/png');
+  });
+}
+
+setupUploadZone('tplDropzone', 'tplFileInput', false, async files => {
+  const raw = await loadImageFromFile(files[0]);
+  tplImg = await cropIfNeeded(raw);
+  artRegion = { x: 0, y: 0, w: 0, h: 0 };
+  symbolOriginalDataURL = null;
+  symbolTextureSamples = [];
+  symbolUndoStack = [];
+  symbolTool = null;
+  textRegionRect = null;
+  updateRegionInputs();
+  setupComposerDrag();
+  renderComposer();
+});
+
+setupUploadZone('artDropzone', 'artFileInput', false, async files => {
+  artImg = await loadImageFromFile(files[0]);
+  // If a region is already set, fit art into it; otherwise just render
+  if (artRegion.w > 0 && artRegion.h > 0) {
+    fitArtToRegion();
+  } else {
+    renderComposer();
+  }
+});
+
+function updateRegionInputs() {
+  document.getElementById('regionX').value = Math.round(artRegion.x);
+  document.getElementById('regionY').value = Math.round(artRegion.y);
+  document.getElementById('regionW').value = Math.round(artRegion.w);
+  document.getElementById('regionH').value = Math.round(artRegion.h);
+}
+
+function readRegionInputs() {
+  artRegion.x = parseFloat(document.getElementById('regionX').value) || 0;
+  artRegion.y = parseFloat(document.getElementById('regionY').value) || 0;
+  artRegion.w = parseFloat(document.getElementById('regionW').value) || 0;
+  artRegion.h = parseFloat(document.getElementById('regionH').value) || 0;
+}
+
+let bcMode = 'art'; // 'art' | 'whole'
+
+function setBCTarget(mode) {
+  bcMode = mode;
+  document.getElementById('bcTargetArt').classList.toggle('active', mode === 'art');
+  document.getElementById('bcTargetWhole').classList.toggle('active', mode === 'whole');
+  renderComposer();
+}
+
+function resetBC() {
+  document.getElementById('bcBrightness').value = 0;
+  document.getElementById('bcContrast').value = 0;
+  document.getElementById('bcBrightnessVal').textContent = '0';
+  document.getElementById('bcContrastVal').textContent = '0';
+  renderComposer();
+}
+
+// Apply brightness/contrast to a canvas in-place using pixel manipulation.
+// brightness: -100 to +100 (0 = no change)
+// contrast:   -100 to +100 (0 = no change)
+function applyBCFilter(canvas, brightness, contrast) {
+  const ctx = canvas.getContext('2d');
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = imgData.data;
+
+  // Normalise brightness to -255..+255
+  const b = brightness / 100 * 255;
+  // Contrast: convert to a multiplier via standard formula
+  const c = contrast / 100;
+  const factor = c >= 0
+    ? (1 + c * 2)          // 0→1x, 100→3x
+    : 1 / (1 - c * 1.5);  // 0→1x, -100→0.4x
+  const mid = 128;         // pivot point for contrast
+
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i+3] === 0) continue; // skip transparent
+    d[i]   = Math.max(0, Math.min(255, (d[i]   - mid) * factor + mid + b));
+    d[i+1] = Math.max(0, Math.min(255, (d[i+1] - mid) * factor + mid + b));
+    d[i+2] = Math.max(0, Math.min(255, (d[i+2] - mid) * factor + mid + b));
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+
+function togglePanel(titleEl) {
+  titleEl.closest('.panel').classList.toggle('collapsed');
+}
+
+function nudgeBoundary(side, dir) {
+  const step = (parseInt(document.getElementById('nudgeStep').value) || 1) * dir;
+  if (side === 'top') {
+    artRegion.y += step;
+    artRegion.h -= step;
+  } else if (side === 'bottom') {
+    artRegion.h += step;
+  } else if (side === 'left') {
+    artRegion.x += step;
+    artRegion.w -= step;
+  } else if (side === 'right') {
+    artRegion.w += step;
+  }
+  // Sync inputs to match
+  document.getElementById('regionX').value = Math.round(artRegion.x);
+  document.getElementById('regionY').value = Math.round(artRegion.y);
+  document.getElementById('regionW').value = Math.round(artRegion.w);
+  document.getElementById('regionH').value = Math.round(artRegion.h);
+  renderComposer();
+}
+
+// Hook region inputs so typing updates artRegion then re-renders
+['regionX','regionY','regionW','regionH'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    readRegionInputs();
+    renderComposer();
+  });
+});
+
+function clearRegion() {
+  artRegion = { x: 0, y: 0, w: 0, h: 0 };
+  updateRegionInputs();
+  renderComposer();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+//  CARD COLOR DETECTION
+//  Returns one of: 'white' | 'blue' | 'black' | 'red' | 'green' | 'colorless'
+//  Samples the type line background which has a distinct color per card type.
+// ═══════════════════════════════════════════════════════════════════════
+function detectCardColor(sctx, W, H) {
+  // Find card bounds
+  const cx = W/2;
+  let cardTop=0, cardLeft=0, cardRight=W-1;
+  for (let y=0; y<H/2; y++)   { const d=sctx.getImageData(Math.round(cx),y,1,1).data; if((d[0]+d[1]+d[2])/3>20){cardTop=y;break;} }
+  for (let x=0; x<W/2; x++)   { const d=sctx.getImageData(x,Math.round(H/2),1,1).data; if((d[0]+d[1]+d[2])/3>20){cardLeft=x;break;} }
+  for (let x=W-1; x>W/2; x--) { const d=sctx.getImageData(x,Math.round(H/2),1,1).data; if((d[0]+d[1]+d[2])/3>20){cardRight=x;break;} }
+  const CW = cardRight - cardLeft;
+  const CH = H - cardTop;
+  const bx1 = cardLeft + CW*0.2, bx2 = cardLeft + CW*0.8;
+
+  function bb(y) {
+    const w=Math.max(1,Math.round(bx2-bx1));
+    const d=sctx.getImageData(Math.round(bx1),Math.round(y),w,1).data;
+    let s=0; for(let i=0;i<d.length;i+=4) s+=(d[i]+d[i+1]+d[i+2])/3;
+    return s/(d.length/4);
+  }
+
+  // Find the type line (first bright sustained band after 50% of card)
+  // then scan forward for a stable bright zone to sample
+  let tlSampleY = Math.round(cardTop + CH * 0.57);
+  for (let y = Math.round(cardTop + CH * 0.50); y < cardTop + CH * 0.75; y++) {
+    if (bb(y) > 185) {
+      let brightStart = -1, brightLen = 0;
+      for (let y2 = y; y2 < y + 80; y2++) {
+        if (bb(y2) > 200) {
+          if (brightStart < 0) brightStart = y2;
+          brightLen++;
+          if (brightLen >= 5) { tlSampleY = brightStart + 2; break; }
+        } else { brightStart = -1; brightLen = 0; }
+      }
+      break;
+    }
+  }
+
+  const cpx = Math.round(cardLeft + CW * 0.2);
+  const cp = sctx.getImageData(cpx, tlSampleY, 60, 10).data;
+  let cr=0, cg=0, cb=0;
+  for (let i=0; i<cp.length; i+=4) { cr+=cp[i]; cg+=cp[i+1]; cb+=cp[i+2]; }
+  cr/=cp.length/4; cg/=cp.length/4; cb/=cp.length/4;
+  const bright = (cr+cg+cb)/3;
+  const sat = Math.max(cr,cg,cb) - Math.min(cr,cg,cb);
+
+  if ((cb - cr) > 20)                        return 'blue';
+  if ((cr - cb) > 30)                        return 'red';
+  if (bright > 240 && sat < 8)               return 'white';
+  if ((cg - cr) > 3 && (cg - cb) > 3)       return 'green';
+  // Both black and colorless have neutral grey type lines — treat both the same way
+  // (same art frame proportions apply to both)
+  return 'black';
+}
+
+
+// Strategy:
+//   Art TOP  — scan down, find the SECOND dark border line (first is title bar top,
+//               second is title bar bottom / art frame top), then step into art.
+//   Art BOTTOM — scan down from ~45% of card, find where brightness jumps to
+//               very high (>200) sustained for several rows = type line background.
+//   Art LEFT/RIGHT — scan horizontally at art midpoint for dark frame borders.
+function autoDetectArtRegion() {
+  if (!tplImg) return;
+  const W = tplImg.width, H = tplImg.height;
+
+  // Scratch canvas for pixel reads
+  const scratch = document.createElement('canvas');
+  scratch.width = W; scratch.height = H;
+  const sctx = scratch.getContext('2d');
+  sctx.drawImage(tplImg, 0, 0);
+
+  // Sample a horizontal band of pixels and return average brightness
+  // (averaging across a band avoids noise from thin lines in art)
+  function brightBand(y, x1, x2) {
+    const w = Math.max(1, Math.round(x2 - x1));
+    const d = sctx.getImageData(Math.round(x1), Math.round(y), w, 1).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += (d[i] + d[i+1] + d[i+2]) / 3;
+    return sum / (d.length / 4);
+  }
+
+  // Single pixel brightness
+  function bright(x, y) {
+    const d = sctx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+    return (d[0] + d[1] + d[2]) / 3;
+  }
+
+  // --- Find card bounds (skip black outer surround) ---
+  const cx = W / 2, cy = H / 2;
+  let cardTop = 0, cardBottom = H - 1, cardLeft = 0, cardRight = W - 1;
+  for (let y = 0; y < H / 2; y++)      { if (bright(cx, y)  > 30) { cardTop    = y; break; } }
+  for (let y = H-1; y > H/2; y--)     { if (bright(cx, y)  > 30) { cardBottom = y; break; } }
+  for (let x = 0; x < W / 2; x++)     { if (bright(x, cy)  > 30) { cardLeft   = x; break; } }
+  for (let x = W-1; x > W/2; x--)    { if (bright(x, cy)  > 30) { cardRight  = x; break; } }
+  const CW = cardRight - cardLeft;
+  const CH = cardBottom - cardTop;
+
+  // Scan band width: middle 60% of card width, avoids side borders
+  const bx1 = cardLeft + CW * 0.2;
+  const bx2 = cardLeft + CW * 0.8;
+
+  // Detect card color for color-specific logic below
+  const cardColor = detectCardColor(sctx, W, H);
+  const isWhiteCard = cardColor === 'white';
+  const isBlackCard = cardColor === 'black';
+
+  // Helpers: dark border detection (b<15, 30% of pixels in band)
+  const abx1 = Math.round(cardLeft + CW * 0.05);
+  const abx2 = Math.round(cardLeft + CW * 0.95);
+  const abw  = abx2 - abx1;
+  function rowDark(y) {
+    const d = sctx.getImageData(abx1, Math.round(y), abw, 1).data;
+    let nDark = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if ((d[i]+d[i+1]+d[i+2])/3 < 15) nDark++;
+    }
+    return nDark / (d.length/4) >= 0.3;
+  }
+  function colDarkBorder(x, y1, y2) {
+    return colDarkBorder_frac(x, y1, y2, 0.3);
+  }
+  function colDarkBorder_frac(x, y1, y2, frac) {
+    const h = y2 - y1;
+    if (h <= 0) return false;
+    const d = sctx.getImageData(Math.round(x), y1, 1, h).data;
+    let nDark = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if ((d[i]+d[i+1]+d[i+2])/3 < 15) nDark++;
+    }
+    return nDark / (d.length/4) >= frac;
+  }
+
+  // --- Art TOP: find the art frame top border.
+  // Scan for short dark bands (2–40px). Stop when:
+  // (a) a very long band (>40px = dark art) is hit, or
+  // (b) a short band exits into clearly bright content (b > 180 = art started).
+  // artTop = exit row of the triggering band.
+  let artTop = Math.round(cardTop + CH * 0.12); // safe fallback
+  {
+    let atRun = 0, atStart = -1;
+    let bands = [];
+    let done = false;
+    for (let y = Math.round(cardTop + CH * 0.03); y < cardTop + CH * 0.30 && !done; y++) {
+      if (rowDark(y)) {
+        if (atRun === 0) atStart = y;
+        atRun++;
+        if (atRun > 40) {
+          // Long band = dark art blending with frame
+          const avgLen = bands.length > 0
+            ? Math.round(bands.reduce((s,b)=>s+b.len,0)/bands.length)
+            : 8;
+          artTop = atStart + avgLen;
+          done = true;
+        }
+      } else {
+        if (atRun >= 2 && atRun <= 40) {
+          bands.push({ start: atStart, len: atRun });
+          // Check exit brightness — if bright, check if art has started
+          // by looking ahead: if no new dark band within 30px, this is the art boundary
+          const exitD = sctx.getImageData(Math.round(cardLeft + CW * 0.5), y, 1, 1).data;
+          const exitB = (exitD[0]+exitD[1]+exitD[2])/3;
+          if (exitB > 170) {
+            // Look ahead 30px for another dark band
+            let nextDark = false;
+            for (let y2 = y + 1; y2 < y + 50 && y2 < cardTop + CH * 0.30; y2++) {
+              if (rowDark(y2)) { nextDark = true; break; }
+            }
+            if (!nextDark) {
+              artTop = y;
+              done = true;
+            }
+          }
+        }
+        atRun = 0;
+      }
+    }
+    if (!done && bands.length > 0) {
+      const last = bands[bands.length - 1];
+      artTop = last.start + last.len;
+    }
+  }
+
+  // --- Art BOTTOM: scan downward from 50%, find first sustained dark band (6+ rows)
+
+  // --- Art BOTTOM: find the art frame bottom border.
+  // Scan downward from 50%. For black cards, skip long dark bands (dark art content)
+  // and find the first SHORT band (4–15px = art frame border).
+  // For other cards, find the first sustained dark band (6+ rows).
+  let artBottom = Math.round(cardTop + CH * 0.58); // safe fallback
+  {
+    let abRun = 0, abDarkStart = -1;
+    for (let y = Math.round(cardTop + CH * 0.58); y < cardTop + CH * 0.69; y++) {
+      if (rowDark(y)) {
+        if (abRun === 0) abDarkStart = y;
+        abRun++;
+        if (!isBlackCard && abRun >= 6) {
+          artBottom = abDarkStart - 1;
+          break;
+        }
+      } else {
+        if (isBlackCard && abRun >= 4 && abRun <= 15) {
+          // Short band = art frame border
+          artBottom = abDarkStart - 1;
+          break;
+        }
+        abRun = 0; abDarkStart = -1;
+      }
+    }
+  }
+
+  // --- Art LEFT/RIGHT: scan columns to find the art frame borders.
+  // For black cards, dark art makes column scans unreliable.
+  // Instead, scan horizontally INSIDE the art frame top dark band (at artTop - 2)
+  // where the border is solid black across the full width — find where darkness ends.
+  // For other cards, use bottom 25% of art with standard column scan.
+  // For black cards, dark art makes pixel scanning unreliable.
+  // Use fixed 4.17% proportion instead.
+  let artLeft  = Math.round(cardLeft  + CW * 0.03);
+  let artRight = Math.round(cardRight - CW * 0.03);
+
+  if (isBlackCard) {
+    // For black cards, dark art makes pixel scanning unreliable across card templates.
+    // The art frame is consistently ~4.17% of CW inward from each card edge on NDP cards.
+    artLeft  = Math.round(cardLeft  + CW * 0.0417);
+    artRight = Math.round(cardRight - CW * 0.0417);
+  } else {
+    const colScanY1 = Math.round(artTop + (artBottom - artTop) * 0.75);
+    const colScanY2 = Math.round(artBottom);
+    // artLeft: exit of last dark band scanning rightward
+    {
+      let alRun = 0, lastAlExit = -1;
+      for (let x = cardLeft; x < cardLeft + CW * 0.25; x++) {
+        if (colDarkBorder(x, colScanY1, colScanY2)) {
+          alRun++;
+        } else {
+          if (alRun >= 4) lastAlExit = x;
+          alRun = 0;
+        }
+      }
+      if (lastAlExit > 0) artLeft = lastAlExit;
+    }
+    // artRight: exit of last dark band scanning leftward
+    {
+      let arRun = 0, lastArExit = -1;
+      for (let x = cardRight; x > cardRight - CW * 0.25; x--) {
+        if (colDarkBorder(x, colScanY1, colScanY2)) {
+          arRun++;
+        } else {
+          if (arRun >= 4) lastArExit = x;
+          arRun = 0;
+        }
+      }
+      if (lastArExit > 0) artRight = lastArExit;
+    }
+  }
+
+  artRegion = {
+    x: artLeft,
+    y: artTop,
+    w: Math.max(0, artRight - artLeft),
+    h: Math.max(0, artBottom - artTop)
+  };
+
+  updateRegionInputs();
+  if (artImg) fitArtToRegion();
+  else renderComposer();
+}
+
+function fitArtToRegion() {
+  if (!artImg) return;
+  const rw = artRegion.w || (tplImg ? tplImg.width  : artImg.width);
+  const rh = artRegion.h || (tplImg ? tplImg.height : artImg.height);
+  const scaleX = rw / artImg.width;
+  const scaleY = rh / artImg.height;
+  const sc = Math.max(scaleX, scaleY) * 100;
+  document.getElementById('artScale').value = Math.round(sc);
+  document.getElementById('artX').value = 0;
+  document.getElementById('artY').value = 0;
+  renderComposer();
+}
+
+function resetArt() {
+  document.getElementById('artScale').value = 100;
+  document.getElementById('artX').value = 0;
+  document.getElementById('artY').value = 0;
+  renderComposer();
+}
+
+// Set up drag-to-define-region on the preview canvas
+function setupComposerDrag() {
+  const wrap = document.getElementById('composerWrap');
+  const canvas = getOrCreatePreviewCanvas();
+  // Remove old listeners by cloning
+  const newCanvas = canvas.cloneNode(true);
+  canvas.parentNode.replaceChild(newCanvas, canvas);
+  previewCanvas = newCanvas;
+  // Re-append the overlay canvas so it's always last in DOM (on top)
+  const overlay = document.getElementById('lassoOverlayCanvas');
+  if (overlay) newCanvas.parentNode.appendChild(overlay);
+  setupSymbolBrush(newCanvas);
+  setupTextRegionDrag(newCanvas);
+
+  function evToCardCoords(e) {
+    const rect = previewCanvas.getBoundingClientRect();
+    const scaleX = tplImg.width  / previewCanvas.offsetWidth;
+    const scaleY = tplImg.height / previewCanvas.offsetHeight;
+    return {
+      x: (e.clientX - rect.left)  * scaleX,
+      y: (e.clientY - rect.top)   * scaleY
+    };
+  }
+
+  previewCanvas.addEventListener('mousedown', e => {
+    if (symbolTool) return;
+    if (textRegionActive) return;
+    if (!tplImg) return;
+    drag.active = true;
+    const pos = evToCardCoords(e);
+    drag.startX = pos.x;
+    drag.startY = pos.y;
+    e.preventDefault();
+  });
+
+  previewCanvas.addEventListener('mousemove', e => {
+    if (symbolTool) return;
+    if (textRegionActive) return;
+    if (!drag.active) return;
+    const pos = evToCardCoords(e);
+    artRegion = {
+      x: Math.min(drag.startX, pos.x),
+      y: Math.min(drag.startY, pos.y),
+      w: Math.abs(pos.x - drag.startX),
+      h: Math.abs(pos.y - drag.startY)
+    };
+    updateRegionInputs();
+    renderComposer();
+  });
+
+  previewCanvas.addEventListener('mouseup', e => {
+    if (symbolTool) return;
+    if (textRegionActive) return;
+    if (!drag.active) return;
+    drag.active = false;
+    if (artImg && artRegion.w > 10 && artRegion.h > 10) fitArtToRegion();
+  });
+
+  previewCanvas.style.cursor = 'crosshair';
+}
+
+let previewCanvas = null;
+
+function getOrCreatePreviewCanvas() {
+  const wrap = document.getElementById('composerWrap');
+  let c = wrap.querySelector('canvas.preview-canvas');
+  if (!c) {
+    wrap.innerHTML = '';
+    c = document.createElement('canvas');
+    c.className = 'preview-canvas';
+    c.style.cssText = 'width:100%;height:auto;display:block;border-radius:4px;cursor:crosshair;';
+    wrap.appendChild(c);
+    previewCanvas = c;
+  }
+  return c;
+}
+
+function composeToCanvas(targetCtx, W, H, includeSelectionBox) {
+  // Step 1 — draw new artwork on a clean canvas first (full size, positioned within region)
+  const artLayer = document.createElement('canvas');
+  artLayer.width = W; artLayer.height = H;
+  const ac = artLayer.getContext('2d');
+
+  if (artImg && artRegion.w > 0 && artRegion.h > 0) {
+    const scale = parseFloat(document.getElementById('artScale').value) / 100 || 1;
+    const ox    = parseFloat(document.getElementById('artX').value) || 0;
+    const oy    = parseFloat(document.getElementById('artY').value) || 0;
+    const aw = artImg.width * scale;
+    const ah = artImg.height * scale;
+    // Center within region + user offset
+    const cx = artRegion.x + (artRegion.w - aw) / 2 + ox;
+    const cy = artRegion.y + (artRegion.h - ah) / 2 + oy;
+    ac.drawImage(artImg, cx, cy, aw, ah);
+  }
+
+  // Step 2 — draw the template onto a separate canvas, then punch out the art region
+  // using destination-out so that area becomes transparent
+  const tplLayer = document.createElement('canvas');
+  tplLayer.width = W; tplLayer.height = H;
+  const tc = tplLayer.getContext('2d');
+  tc.drawImage(tplImg, 0, 0);
+
+  if (artImg && artRegion.w > 0 && artRegion.h > 0) {
+    // Erase the art region on the template layer → transparent hole
+    tc.save();
+    tc.globalCompositeOperation = 'destination-out';
+    tc.fillStyle = 'rgba(0,0,0,1)';
+    tc.fillRect(artRegion.x, artRegion.y, artRegion.w, artRegion.h);
+    tc.restore();
+  }
+
+  // Step 3 — composite onto target: art first, then template (with hole) on top
+  targetCtx.clearRect(0, 0, W, H);
+
+  // Apply brightness/contrast to art layer if target is 'art'
+  const bcTarget     = typeof bcMode !== 'undefined' ? bcMode : 'art';
+  const bcBrightnessEl = document.getElementById('bcBrightness');
+  const bcContrastEl   = document.getElementById('bcContrast');
+  const bcBrightness = bcBrightnessEl ? (parseInt(bcBrightnessEl.value) || 0) : 0;
+  const bcContrast   = bcContrastEl   ? (parseInt(bcContrastEl.value)   || 0) : 0;
+
+  if ((bcBrightness !== 0 || bcContrast !== 0) && bcTarget === 'art') {
+    if (artImg && artRegion.w > 0 && artRegion.h > 0) {
+      // Replacement art loaded — filter the art layer directly
+      applyBCFilter(artLayer, bcBrightness, bcContrast);
+    } else if (artRegion.w > 0 && artRegion.h > 0) {
+      // No replacement art — filter the art region on the template layer
+      const rx = Math.round(artRegion.x), ry = Math.round(artRegion.y);
+      const rw = Math.round(artRegion.w), rh = Math.round(artRegion.h);
+      const imgData = tc.getImageData(rx, ry, rw, rh);
+      const tmp2 = document.createElement('canvas');
+      tmp2.width = rw; tmp2.height = rh;
+      tmp2.getContext('2d').putImageData(imgData, 0, 0);
+      applyBCFilter(tmp2, bcBrightness, bcContrast);
+      tc.putImageData(tmp2.getContext('2d').getImageData(0, 0, rw, rh), rx, ry);
+    }
+  }
+
+  targetCtx.drawImage(artLayer, 0, 0);   // new art shows through hole
+  targetCtx.drawImage(tplLayer, 0, 0);   // borders/text/title on top
+
+  // Apply brightness/contrast to whole card if target is 'whole'
+  if ((bcBrightness !== 0 || bcContrast !== 0) && bcTarget === 'whole') {
+    // Draw the composite to a temp canvas, apply filter, draw back
+    const tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = H;
+    tmp.getContext('2d').drawImage(targetCtx.canvas, 0, 0);
+    applyBCFilter(tmp, bcBrightness, bcContrast);
+    targetCtx.clearRect(0, 0, W, H);
+    targetCtx.drawImage(tmp, 0, 0);
+  }
+
+  // Step 4 — draw selection guide (preview only, not exported)
+  if (includeSelectionBox && artRegion.w > 0 && artRegion.h > 0) {
+    targetCtx.save();
+    targetCtx.strokeStyle = 'rgba(232,201,122,0.95)';
+    targetCtx.lineWidth = Math.max(2, W * 0.003);
+    targetCtx.setLineDash([W * 0.015, W * 0.01]);
+    targetCtx.strokeRect(artRegion.x, artRegion.y, artRegion.w, artRegion.h);
+    // Label
+    targetCtx.setLineDash([]);
+    targetCtx.fillStyle = 'rgba(232,201,122,0.95)';
+    targetCtx.font = `${Math.round(W * 0.025)}px Inter, sans-serif`;
+    targetCtx.fillText('art region', artRegion.x + 6, artRegion.y + Math.round(W * 0.03));
+    targetCtx.restore();
+  }
+}
+
+function renderComposer() {
+  if (!tplImg) return;
+
+  const W = tplImg.width, H = tplImg.height;
+  const canvas = getOrCreatePreviewCanvas();
+  const placeholder = document.getElementById('composerPlaceholder');
+  if (placeholder) placeholder.remove();
+
+  canvas.width  = W;
+  canvas.height = H;
+  composeToCanvas(canvas.getContext('2d'), W, H, true);
+
+  // Sync the hidden export canvas — no selection box
+  const exportCanvas = document.getElementById('composerCanvas');
+  exportCanvas.width  = W;
+  exportCanvas.height = H;
+  composeToCanvas(exportCanvas.getContext('2d'), W, H, false);
+
+  document.getElementById('saveToLibBtn').disabled = false;
+  document.getElementById('exportComposedBtn').disabled = false;
+  document.getElementById('detectSymbolBtn').disabled = false;
+  const hasArt = artImg && artRegion.w > 0;
+  document.getElementById('compStatus').textContent = hasArt
+    ? `Art replaced — region ${Math.round(artRegion.w)}×${Math.round(artRegion.h)}px`
+    : 'Drag on the preview to define the art region, then upload artwork';
+}
+
+function renderTplLibPicker() {
+  const picker = document.getElementById('tplLibPicker');
+  picker.innerHTML = '';
+  if (library.length === 0) {
+    picker.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:0.5rem 0;">Library is empty.</div>';
+    return;
+  }
+  library.forEach(card => {
+    const el = document.createElement('div');
+    el.className = 'lib-card';
+    el.title = card.name;
+    el.style.cssText = 'font-size:9px;';
+    el.innerHTML = `
+      <img src="${card.dataUrl}" alt="${card.name}">
+      <div class="lib-info" style="padding:2px 4px;">
+        <div class="lib-name" style="font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${card.name}</div>
+      </div>`;
+    el.onclick = async () => {
+      tplImg = await cropIfNeeded(card.img);
+      artRegion = { x: 0, y: 0, w: 0, h: 0 };
+      updateRegionInputs();
+      document.getElementById('compCardName').value = card.name;
+      setCompBorderMode(card.border);
+      renderComposer();
+      setupComposerDrag();
+    };
+    picker.appendChild(el);
+  });
+}
+
+function setCompBorderMode(m) {
+  compBorderMode = m;
+  document.getElementById('compBtnNormal').classList.toggle('active', m === 'normal');
+  document.getElementById('compBtnBorderless').classList.toggle('active', m === 'borderless');
+}
+
+function getComposedDataUrl() {
+  const canvas = document.getElementById('composerCanvas');
+  if (!canvas.width) return null;
+  return canvas.toDataURL('image/png');
+}
+
+function saveComposedToLibrary() {
+  const dataUrl = getComposedDataUrl();
+  if (!dataUrl) return;
+  const name = document.getElementById('compCardName').value.trim() || 'Untitled Card';
+  addToLibrary(name, compBorderMode, dataUrl);
+  document.getElementById('compStatus').textContent = `✓ "${name}" saved to library.`;
+}
+
+function exportComposed() {
+  const dataUrl = getComposedDataUrl();
+  if (!dataUrl) return;
+  const name = (document.getElementById('compCardName').value.trim() || 'card').replace(/\s+/g, '_');
+  const link = document.createElement('a');
+  link.download = name + '.png';
+  link.href = dataUrl;
+  link.click();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SET SYMBOL DETECTION & REMOVAL
+// ═══════════════════════════════════════════════════════════════
+
+let symbolRegion = null;      // {x, y, w, h} in card pixel coords
+let symbolRemoved = false;    // whether we have erased it
+
+function detectSetSymbol() {
+  if (!tplImg) return;
+  const W = tplImg.width, H = tplImg.height;
+
+  // Draw template to scratch canvas for pixel reading
+  const scratch = document.createElement('canvas');
+  scratch.width = W; scratch.height = H;
+  const sctx = scratch.getContext('2d');
+  sctx.drawImage(tplImg, 0, 0);
+
+  function brightBand(y, x1, x2) {
+    const w = Math.max(1, Math.round(x2 - x1));
+    const d = sctx.getImageData(Math.round(x1), Math.round(y), w, 1).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += (d[i] + d[i+1] + d[i+2]) / 3;
+    return sum / (d.length / 4);
+  }
+  function bright(x, y) {
+    const d = sctx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+    return (d[0] + d[1] + d[2]) / 3;
+  }
+
+  // --- Find card bounds ---
+  const cx = W / 2, cy = H / 2;
+  let cardTop = 0, cardBottom = H-1, cardLeft = 0, cardRight = W-1;
+  for (let y=0; y<H/2; y++)     { if (bright(cx,y)  >30) { cardTop=y;    break; } }
+  for (let y=H-1; y>H/2; y--)  { if (bright(cx,y)  >30) { cardBottom=y; break; } }
+  for (let x=0; x<W/2; x++)    { if (bright(x,cy)  >30) { cardLeft=x;   break; } }
+  for (let x=W-1; x>W/2; x--) { if (bright(x,cy)  >30) { cardRight=x;  break; } }
+  const CW = cardRight - cardLeft, CH = cardBottom - cardTop;
+  const bx1 = cardLeft + CW * 0.2, bx2 = cardLeft + CW * 0.8;
+
+  // --- Find type line: scan downward from 50% for a sustained bright band ---
+  // Require minimum height of 3% of CH to skip narrow decorative strips
+  let tlTop = -1, tlBot = -1;
+  const BRIGHT = 185, SUSTAIN = 6;
+  const MIN_TL_H = Math.round(CH * 0.02);
+  for (let y = cardTop + CH*0.50; y < cardTop + CH*0.75; y++) {
+    if (brightBand(y, bx1, bx2) > BRIGHT) {
+      let ok = true;
+      for (let y2=y+1; y2<y+SUSTAIN; y2++) { if (brightBand(y2,bx1,bx2) < BRIGHT-20) { ok=false; break; } }
+      if (ok) {
+        // step back to find the very top (first bright row)
+        let candidateTop = y;
+        for (let y2=y-1; y2>y-30; y2--) { if (brightBand(y2,bx1,bx2) < BRIGHT-20) { candidateTop=y2+1; break; } }
+        // Find bottom of this band
+        let candidateBot = -1;
+        for (let y2 = candidateTop+5; y2 < cardTop + CH*0.80; y2++) {
+          if (brightBand(y2, bx1, bx2) < BRIGHT - 40) { candidateBot = y2 - 1; break; }
+        }
+        if (candidateBot < 0) candidateBot = candidateTop + Math.round(CH * 0.06);
+        // Only accept if tall enough to be a real type bar
+        if (candidateBot - candidateTop >= MIN_TL_H) {
+          tlTop = candidateTop;
+          tlBot = candidateBot;
+          break;
+        }
+        // Too narrow — skip past this band and keep scanning
+        y = candidateBot + 1;
+      }
+    }
+  }
+  if (tlTop < 0) {
+    document.getElementById('symbolStatus').textContent = 'Could not locate type line.';
+    return;
+  }
+
+  const tlH = tlBot - tlTop;
+
+  // --- Find set symbol: scan right-to-left across type line ---
+  // Symbol is non-background. Background = bright AND low saturation AND not card border.
+  // Use cardRight - border_margin as the rightmost scan point to skip card border decoration.
+  const scanXStart = cardLeft + CW * 0.75;
+  const scanXEnd   = cardRight - Math.round(CW * 0.03); // skip right card border
+  let symX1 = cardRight, symX2 = cardLeft, symY1 = tlBot, symY2 = tlTop;
+  let foundAny = false;
+
+  // Detect card color for background saturation threshold
+  const cardColor2 = detectCardColor(sctx, W, H);
+  const symBgSatThreshold = (cardColor2 === 'blue' || cardColor2 === 'red') ? 60 : 40;
+
+  for (let y = tlTop+2; y < tlBot-2; y++) {
+    const rowW = Math.round(scanXEnd - scanXStart);
+    if (rowW <= 0) continue;
+    const rowData = sctx.getImageData(Math.round(scanXStart), y, rowW, 1).data;
+    for (let i = 0; i < rowData.length; i += 4) {
+      const r = rowData[i], g = rowData[i+1], b = rowData[i+2];
+      const brightness = (r+g+b)/3;
+      const saturation = Math.max(r,g,b) - Math.min(r,g,b);
+      const isBg = brightness > 170 && saturation < symBgSatThreshold;
+      const isBorder = brightness < 5;
+      if (!isBg && !isBorder) {
+        const px = Math.round(scanXStart) + (i/4);
+        if (px < symX1) symX1 = px;
+        if (px > symX2) symX2 = px;
+        if (y  < symY1) symY1 = y;
+        if (y  > symY2) symY2 = y;
+        foundAny = true;
+      }
+    }
+  }
+
+  if (!foundAny || symX2 - symX1 < 5) {
+    document.getElementById('symbolStatus').textContent = 'No set symbol detected in type line.';
+    return;
+  }
+
+  // Add a small margin
+  const margin = Math.round(tlH * 0.05);
+  symbolRegion = {
+    x: symX1 - margin,
+    y: symY1 - margin,
+    w: (symX2 - symX1) + margin*2,
+    h: (symY2 - symY1) + margin*2
+  };
+
+  symbolRemoved = false;
+  document.getElementById('removeSymbolBtn').disabled = false;
+  document.getElementById('restoreSymbolBtn').style.display = 'none';
+  document.getElementById('symbolStatus').textContent =
+    `Symbol found — ${symbolRegion.w}×${symbolRegion.h}px at right of type line.`;
+
+  // Draw highlight on preview
+  renderComposer();
+  const canvas = getOrCreatePreviewCanvas();
+  const ctx = canvas.getContext('2d');
+  // Scale symbol region to preview canvas coords
+  const scaleX = canvas.width  / W;
+  const scaleY = canvas.height / H;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(232,100,100,0.95)';
+  ctx.lineWidth = Math.max(1.5, W * 0.002);
+  ctx.setLineDash([W*0.01, W*0.006]);
+  ctx.strokeRect(
+    symbolRegion.x * scaleX, symbolRegion.y * scaleY,
+    symbolRegion.w * scaleX, symbolRegion.h * scaleY
+  );
+  ctx.restore();
+}
+
+function getTypeLineBgColor() {
+  // Sample the background color of the type line from a spot well away from the symbol
+  if (!tplImg || !symbolRegion) return null;
+  const scratch = document.createElement('canvas');
+  scratch.width = tplImg.width; scratch.height = tplImg.height;
+  scratch.getContext('2d').drawImage(tplImg, 0, 0);
+  // Sample a 20x20 patch on the left quarter of the type line (well away from symbol)
+  const sampleX = Math.round(tplImg.width * 0.15);
+  const sampleY = Math.round(symbolRegion.y + symbolRegion.h * 0.5);
+  const d = scratch.getContext('2d').getImageData(sampleX, sampleY, 20, 1).data;
+  let r=0, g=0, b=0;
+  for (let i=0; i<d.length; i+=4) { r+=d[i]; g+=d[i+1]; b+=d[i+2]; }
+  const n = d.length/4;
+  return { r: Math.round(r/n), g: Math.round(g/n), b: Math.round(b/n) };
+}
+
+function removeSetSymbol() {
+  if (!tplImg || !symbolRegion) return;
+  const W = tplImg.width, H = tplImg.height;
+
+  const scratch = document.createElement('canvas');
+  scratch.width = W; scratch.height = H;
+  const sctx = scratch.getContext('2d');
+  sctx.drawImage(tplImg, 0, 0);
+
+  const sy = symbolRegion.y;
+  const sh = symbolRegion.h;
+  const capExtra = Math.round(sh * 0.18);
+
+  // Detect card color — drives bgSatThreshold and fillX2
+  const cardColor3 = detectCardColor(sctx, W, H);
+  const isBlueCard = cardColor3 === 'blue';
+  const isRedCard  = cardColor3 === 'red';
+  // Blue/red type line backgrounds have high saturation (~47-55),
+  // so use a higher sat threshold to avoid treating bg pixels as content
+  const bgSatThreshold = (isBlueCard || isRedCard) ? 60 : 25;
+
+  // Count non-border non-bg pixels in a column within the type line.
+  function colContentPixels(x) {
+    const trim = Math.round(sh * 0.12);
+    const y1 = sy + trim, y2 = sy + sh - trim;
+    if (y2 <= y1) return 0;
+    const d = sctx.getImageData(Math.round(x), y1, 1, y2 - y1).data;
+    let count = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i+1], b = d[i+2];
+      const brightness = (r+g+b)/3;
+      const sat = Math.max(r,g,b) - Math.min(r,g,b);
+      // Non-bg = dark OR colorful above threshold, AND not pure black border
+      if (brightness > 5 && (brightness < 160 || sat > bgSatThreshold)) count++;
+    }
+    return count;
+  }
+
+  // Find card bounds
+  let cardLeft = 0, cardRight = W - 1;
+  for (let x = 0; x < W/2; x++) {
+    const d = sctx.getImageData(x, Math.round(sy + sh/2), 1, 1).data;
+    if ((d[0]+d[1]+d[2])/3 > 30) { cardLeft = x; break; }
+  }
+  for (let x = W-1; x > W/2; x--) {
+    const d = sctx.getImageData(x, Math.round(sy + sh/2), 1, 1).data;
+    if ((d[0]+d[1]+d[2])/3 > 30) { cardRight = x; break; }
+  }
+  const CW = cardRight - cardLeft;
+
+  // Find right border inner edge: scan right-to-left for where
+  // content pixel count drops back to <=2 (just frame border noise)
+  let rightInner = symbolRegion.x; // fallback
+  for (let x = cardRight; x > symbolRegion.x; x--) {
+    if (colContentPixels(x) <= 2) { rightInner = x; break; }
+  }
+
+  // Find type text right edge: scan left-to-right, find last column where content
+  // pixel count is >2, stopping only after 120 consecutive clean columns to bridge
+  // gaps between words, punctuation and em-dashes in longer type lines.
+  let textRightEdge = cardLeft + Math.round(CW * 0.04);
+  let cleanRun = 0;
+  for (let x = cardLeft; x < symbolRegion.x; x++) {
+    const n = colContentPixels(x);
+    if (n > 2) {
+      textRightEdge = x;
+      cleanRun = 0;
+    } else {
+      cleanRun++;
+    }
+    if (cleanRun >= 120 && textRightEdge > cardLeft + Math.round(CW * 0.04)) break;
+  }
+
+  // ── Right cap: snapshot the original right side BEFORE any changes ──
+  // Scan left-to-right across the right portion of the type line to find
+  // Build the right cap snapshot: scan right-to-left to find where the curved
+  // border decoration starts. Use full image width as the right boundary.
+  const trim3 = Math.round(sh * 0.12);
+  let rightCapX = W - Math.round(W * 0.05); // fallback
+  for (let x = W - 1; x > Math.round(W * 0.7); x--) {
+    const d = sctx.getImageData(x, sy, 1, sh + capExtra).data;
+    let nDark = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if ((d[i]+d[i+1]+d[i+2])/3 < 100) nDark++;
+    }
+    if (nDark > 2) { rightCapX = x; break; }
+  }
+  const rightCapW = Math.max(1, W - rightCapX);
+
+  // Snapshot the curved border from tplImg BEFORE any drawing
+  const rightCapSnapshot = document.createElement('canvas');
+  rightCapSnapshot.width  = rightCapW;
+  rightCapSnapshot.height = sh + capExtra;
+  rightCapSnapshot.getContext('2d').drawImage(
+    tplImg, rightCapX, sy, rightCapW, sh + capExtra,
+    0, 0, rightCapW, sh + capExtra
+  );
+
+  // Fill covers from after text to the right edge of the art region
+  const fillX1 = textRightEdge + 5;
+  const fillX2 = (isBlueCard || isRedCard)
+    ? cardRight
+    : Math.round(artRegion.x + artRegion.w) + Math.round(W * 0.005);
+  const fillW  = Math.max(0, fillX2 - fillX1);
+
+  if (fillW <= 0) {
+    document.getElementById('symbolStatus').textContent = 'Nothing to fill — check detection.';
+    return;
+  }
+
+  // Sample texture patch from the clean gap between text end and symbol start.
+  // Take a patch of the same height from a position well into the clean gap —
+  // midpoint between text end and symbol start, to avoid any edge artifacts.
+  const gapMid = Math.round((textRightEdge + symbolRegion.x) / 2);
+  const sampleW = Math.min(fillW, Math.round(CW * 0.08), Math.max(1, gapMid - textRightEdge - 5));
+
+  if (sampleW <= 0) {
+    document.getElementById('symbolStatus').textContent = 'Gap too small to sample texture.';
+    return;
+  }
+
+  const sampleX = gapMid - Math.round(sampleW / 2);
+
+  const patchCanvas = document.createElement('canvas');
+  patchCanvas.width  = sampleW;
+  patchCanvas.height = sh;
+  patchCanvas.getContext('2d').drawImage(tplImg, sampleX, sy, sampleW, sh, 0, 0, sampleW, sh);
+
+  // Apply: stretch texture patch to fill area, then restore the right cap snapshot
+  const applyFill = (targetCtx, scX, scY) => {
+    // 1. Draw stretched texture patch over the symbol fill area
+    targetCtx.drawImage(patchCanvas,
+      0, 0, sampleW, sh,
+      fillX1 * scX, sy * scY, fillW * scX, sh * scY
+    );
+
+    // 2. Left fade: original card fades out over patch at left edge
+    const fadeW = Math.round(Math.min(fillW * 0.15, CW * 0.04));
+    if (fadeW > 0) {
+      const fadeL = document.createElement('canvas');
+      fadeL.width = Math.round(fadeW * scX); fadeL.height = Math.round(sh * scY);
+      const fctxL = fadeL.getContext('2d');
+      fctxL.drawImage(tplImg, fillX1, sy, fadeW, sh, 0, 0, fadeL.width, fadeL.height);
+      const gradL = fctxL.createLinearGradient(0, 0, fadeL.width, 0);
+      gradL.addColorStop(0, 'rgba(0,0,0,1)');
+      gradL.addColorStop(1, 'rgba(0,0,0,0)');
+      fctxL.globalCompositeOperation = 'destination-in';
+      fctxL.fillStyle = gradL;
+      fctxL.fillRect(0, 0, fadeL.width, fadeL.height);
+      targetCtx.drawImage(fadeL, fillX1 * scX, sy * scY);
+    }
+
+    // 3. Paste the original curved border back on top
+    if (rightCapW > 0) {
+      targetCtx.drawImage(rightCapSnapshot,
+        0, 0, rightCapW, sh + capExtra,
+        rightCapX * scX, sy * scY, rightCapW * scX, (sh + capExtra) * scY
+      );
+    }
+  };
+
+  const exportCanvas = document.getElementById('composerCanvas');
+  if (!exportCanvas.width) return;
+  applyFill(exportCanvas.getContext('2d'), 1, 1);
+
+  const previewCanvas = getOrCreatePreviewCanvas();
+  applyFill(previewCanvas.getContext('2d'), previewCanvas.width/W, previewCanvas.height/H);
+
+  symbolRemoved = true;
+  document.getElementById('removeSymbolBtn').disabled = true;
+  document.getElementById('restoreSymbolBtn').style.display = '';
+  document.getElementById('symbolStatus').textContent = 'Set symbol removed — texture & border preserved.';
+}
+
+function restoreSetSymbol() {
+  // Re-render from scratch which redraws the original template
+  symbolRemoved = false;
+  symbolRegion = null;
+  document.getElementById('removeSymbolBtn').disabled = true;
+  document.getElementById('restoreSymbolBtn').style.display = 'none';
+  document.getElementById('symbolStatus').textContent = '';
+  renderComposer();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LASSO-BASED SET SYMBOL REMOVAL
+// ═══════════════════════════════════════════════════════════════
+let symbolTool = null;
+let symbolLassoPoints = [];
+let symbolLassoActive = false;
+let symbolTexturePatch = null;  // { pixels:[{r,g,b,x,y}], w, h }
+let symbolOriginalDataURL = null;
+let symbolUndoStack = [];
+
+function undoSymbolBrush() {
+  if (!symbolUndoStack.length) {
+    document.getElementById('symbolStatus').textContent = 'Nothing to undo.';
+    return;
+  }
+  const dataURL = symbolUndoStack.pop();
+  const img = new Image();
+  img.onload = () => {
+    const ec = document.getElementById('composerCanvas');
+    ec.getContext('2d').clearRect(0, 0, ec.width, ec.height);
+    ec.getContext('2d').drawImage(img, 0, 0);
+    renderComposerFromExport();
+    document.getElementById('symbolStatus').textContent =
+      `Undone. ${symbolUndoStack.length} action(s) remaining.`;
+  };
+  img.src = dataURL;
+}
+
+function restoreSymbolBrush() {
+  if (!symbolOriginalDataURL || !tplImg) return;
+  const img = new Image();
+  img.onload = () => {
+    const ec = document.getElementById('composerCanvas');
+    ec.getContext('2d').clearRect(0, 0, ec.width, ec.height);
+    ec.getContext('2d').drawImage(img, 0, 0);
+    renderComposerFromExport();
+    symbolUndoStack = [];
+    document.getElementById('symbolStatus').textContent = 'Restored to original.';
+  };
+  img.src = symbolOriginalDataURL;
+  symbolTexturePatch = null;
+}
+
+function renderComposerFromExport() {
+  const ec = document.getElementById('composerCanvas');
+  const pc = document.querySelector('#composerWrap canvas.preview-canvas');
+  if (!pc || !ec.width) return;
+  const ctx = pc.getContext('2d');
+  pc.width = ec.width; pc.height = ec.height;
+  ctx.drawImage(ec, 0, 0);
+  if (artRegion.w > 0 && artRegion.h > 0) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(232,201,122,0.95)';
+    ctx.lineWidth = Math.max(2, ec.width * 0.003);
+    ctx.setLineDash([ec.width * 0.015, ec.width * 0.01]);
+    ctx.strokeRect(artRegion.x, artRegion.y, artRegion.w, artRegion.h);
+    ctx.restore();
+  }
+}
+
+function setSymbolTool(tool) {
+  symbolTool = (symbolTool === tool) ? null : tool;
+  drag.active = false;
+  symbolLassoPoints = [];
+  symbolLassoActive = false;
+  document.getElementById('sampleToolBtn').classList.toggle('active', symbolTool === 'sample');
+  document.getElementById('eraseToolBtn').classList.toggle('active', symbolTool === 'erase');
+  const pc = document.querySelector('#composerWrap canvas.preview-canvas');
+  if (pc) pc.style.cursor = symbolTool ? 'crosshair' : 'default';
+  renderComposerFromExport(); // clear any overlay
+  clearLassoOverlay();
+  const hint = !symbolTool ? 'Tool deactivated.'
+    : symbolTool === 'sample'
+      ? 'Click to place points. Double-click or click first point to close & sample.'
+      : symbolTexturePatch
+        ? 'Click to place points. Double-click or click first point to close & fill.'
+        : 'Sample texture first, then use Fill.';
+  document.getElementById('symbolStatus').textContent = hint;
+}
+
+function getLassoOverlay() {
+  // Draw directly on the preview canvas — simplest approach, no z-index issues
+  const pc = document.querySelector('#composerWrap canvas.preview-canvas');
+  return pc || null;
+}
+
+function clearLassoOverlay() {
+  // Just re-render the export canvas content to clear any overlay drawing
+  renderComposerFromExport();
+}
+
+function drawLassoOverlay(pts, cursor) {
+  // Restore clean card image first
+  renderComposerFromExport();
+  const pc = document.querySelector('#composerWrap canvas.preview-canvas');
+  if (!pc) return;
+
+  // pc.width is the canvas pixel size (e.g. 2176); pc.clientWidth is display size (e.g. 600)
+  // Lasso points are in display coords — scale them up to canvas pixel coords
+  const sx = pc.width  / pc.clientWidth;
+  const sy = pc.height / pc.clientHeight;
+
+  const s = (pt) => ({ x: pt.x * sx, y: pt.y * sy });
+  const sPts = pts.map(s);
+  const sCur = cursor ? s(cursor) : null;
+
+  const ctx = pc.getContext('2d');
+  const col = symbolTool === 'sample' ? '80,200,255' : '255,140,50';
+  const lw = sx * 2; // line width scaled to canvas space
+
+  // Filled polygon preview
+  if (sPts.length >= 3) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(sPts[0].x, sPts[0].y);
+    for (let i = 1; i < sPts.length; i++) ctx.lineTo(sPts[i].x, sPts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(${col},0.18)`;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Polygon edges
+  if (sPts.length >= 2) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(sPts[0].x, sPts[0].y);
+    for (let i = 1; i < sPts.length; i++) ctx.lineTo(sPts[i].x, sPts[i].y);
+    if (sPts.length >= 3) ctx.closePath();
+    ctx.strokeStyle = `rgba(${col},1)`;
+    ctx.lineWidth = lw;
+    ctx.setLineDash([lw*3, lw*2]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Rubber-band line to cursor
+  if (sCur && sPts.length >= 1) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(sPts[sPts.length-1].x, sPts[sPts.length-1].y);
+    ctx.lineTo(sCur.x, sCur.y);
+    ctx.strokeStyle = `rgba(${col},0.7)`;
+    ctx.lineWidth = lw * 0.75;
+    ctx.setLineDash([lw*2, lw*2]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Anchor dots
+  for (let i = 0; i < sPts.length; i++) {
+    const r = (i === 0 ? 3 : 2) * sx;
+    ctx.save();
+    // Dark halo
+    ctx.beginPath();
+    ctx.arc(sPts[i].x, sPts[i].y, r + sx, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fill();
+    // Dot
+    ctx.beginPath();
+    ctx.arc(sPts[i].x, sPts[i].y, r, 0, Math.PI*2);
+    ctx.fillStyle = i === 0 ? `rgba(${col},1)` : 'rgba(255,255,255,0.95)';
+    ctx.strokeStyle = `rgba(${col},1)`;
+    ctx.lineWidth = sx;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Snap ring near first point
+  if (sCur && sPts.length >= 3) {
+    const fp = sPts[0];
+    const dx = sCur.x - fp.x, dy = sCur.y - fp.y;
+    if (Math.sqrt(dx*dx + dy*dy) < 8 * sx) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(fp.x, fp.y, 6 * sx, 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(${col},1)`;
+      ctx.lineWidth = lw * 1.5;
+      ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function pointInPoly(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi)
+      inside = !inside;
+  }
+  return inside;
+}
+
+function distToLassoEdge(px, py, pts) {
+  let minD = Infinity;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const ax = pts[j].x, ay = pts[j].y, bx = pts[i].x, by = pts[i].y;
+    const dx = bx - ax, dy = by - ay;
+    const lenSq = dx*dx + dy*dy;
+    let t = lenSq > 0 ? ((px-ax)*dx + (py-ay)*dy) / lenSq : 0;
+    t = Math.max(0, Math.min(1, t));
+    const nx = ax + t*dx - px, ny = ay + t*dy - py;
+    minD = Math.min(minD, Math.sqrt(nx*nx + ny*ny));
+  }
+  return minD;
+}
+
+function commitLasso(pts, ec) {
+  if (pts.length < 3) return;
+  const pc = document.querySelector('#composerWrap canvas.preview-canvas');
+  const scaleX = ec.width / (pc.clientWidth || pc.offsetWidth);
+  const scaleY = ec.height / (pc.clientHeight || pc.offsetHeight);
+  const scaledPts = pts.map(p => ({ x: p.x * scaleX, y: p.y * scaleY }));
+
+  const minX = Math.max(0, Math.floor(Math.min(...scaledPts.map(p => p.x))));
+  const minY = Math.max(0, Math.floor(Math.min(...scaledPts.map(p => p.y))));
+  const maxX = Math.min(ec.width - 1,  Math.ceil(Math.max(...scaledPts.map(p => p.x))));
+  const maxY = Math.min(ec.height - 1, Math.ceil(Math.max(...scaledPts.map(p => p.y))));
+  const bw = maxX - minX, bh = maxY - minY;
+
+  if (bw < 2 || bh < 2) return;
+
+  const ctx = ec.getContext('2d');
+
+  if (symbolTool === 'sample') {
+    // Capture ImageData from the sample region bounding box
+    const imgData = ctx.getImageData(minX, minY, bw, bh);
+    const d = imgData.data;
+    // Store each pixel inside the lasso with its position
+    const pixels = [];
+    for (let py = 0; py < bh; py++) {
+      for (let px = 0; px < bw; px++) {
+        if (pointInPoly(minX + px, minY + py, scaledPts)) {
+          const i = (py * bw + px) * 4;
+          pixels.push({ r: d[i], g: d[i+1], b: d[i+2], x: px, y: py });
+        }
+      }
+    }
+    // Also store the raw ImageData for direct block-copy
+    symbolTexturePatch = { pixels, w: bw, h: bh, imgData, minX, minY };
+    document.getElementById('symbolStatus').textContent =
+      `Sampled ${pixels.length} pixels (${bw}×${bh} region). Now use Fill and lasso the symbol.`;
+
+  } else if (symbolTool === 'erase') {
+    if (!symbolTexturePatch || !symbolTexturePatch.pixels.length) {
+      document.getElementById('symbolStatus').textContent = 'Sample texture first.';
+      return;
+    }
+
+    // Save undo snapshot
+    symbolUndoStack.push(ec.toDataURL('image/png'));
+    if (!symbolOriginalDataURL) symbolOriginalDataURL = symbolUndoStack[0];
+
+    const featherSlider = parseInt(document.getElementById('brushFeather').value) || 10;
+    const featherPx = Math.min(bw, bh) * (featherSlider / 100);
+
+    // Expand the fill polygon outward by ~4% of bbox so fill fully covers symbol edges
+    const expandPx = Math.max(3, Math.ceil(Math.min(bw, bh) * 0.04));
+    const cx2 = scaledPts.reduce((s,p)=>s+p.x,0) / scaledPts.length;
+    const cy2 = scaledPts.reduce((s,p)=>s+p.y,0) / scaledPts.length;
+    const fillPts = scaledPts.map(p => {
+      const dx = p.x - cx2, dy = p.y - cy2;
+      const len = Math.sqrt(dx*dx + dy*dy) || 1;
+      return { x: p.x + dx/len * expandPx, y: p.y + dy/len * expandPx };
+    });
+    // Expand the imgData rect too
+    const exp = expandPx + 2;
+    const eMinX = Math.max(0, minX - exp);
+    const eMinY = Math.max(0, minY - exp);
+    const eMaxX = Math.min(ec.width - 1,  maxX + exp);
+    const eMaxY = Math.min(ec.height - 1, maxY + exp);
+    const ebw = eMaxX - eMinX, ebh = eMaxY - eMinY;
+
+    const imgData = ctx.getImageData(eMinX, eMinY, ebw, ebh);
+    const d = imgData.data;
+    const patch = symbolTexturePatch;
+    if (!patch.imgData) return;
+    const srcData = patch.imgData.data;
+    const srcW = patch.w;
+    const srcH = patch.h;
+
+    for (let py = 0; py < ebh; py++) {
+      for (let px = 0; px < ebw; px++) {
+        const wx = eMinX + px, wy = eMinY + py;
+        if (!pointInPoly(wx, wy, fillPts)) continue;
+
+        const dist = featherPx > 0 ? distToLassoEdge(wx, wy, fillPts) : Infinity;
+        const alpha = featherPx > 0 ? Math.min(1, dist / featherPx) : 1;
+
+        // Tile source patch
+        const tx = ((px % srcW) + srcW) % srcW;
+        const ty = ((py % srcH) + srcH) % srcH;
+        const si = (ty * srcW + tx) * 4;
+
+        const noise = () => (Math.random() - 0.5) * 6;
+        const i = (py * ebw + px) * 4;
+        d[i]   = Math.round(d[i]   * (1-alpha) + Math.min(255, Math.max(0, srcData[si]   + noise())) * alpha);
+        d[i+1] = Math.round(d[i+1] * (1-alpha) + Math.min(255, Math.max(0, srcData[si+1] + noise())) * alpha);
+        d[i+2] = Math.round(d[i+2] * (1-alpha) + Math.min(255, Math.max(0, srcData[si+2] + noise())) * alpha);
+      }
+    }
+    ctx.putImageData(imgData, eMinX, eMinY);
+    document.getElementById('symbolStatus').textContent =
+      `Filled. ${symbolUndoStack.length} action(s). Ctrl+Z to undo.`;
+  }
+
+  renderComposerFromExport();
+}
+
+let symbolPolyMouse = { x: 0, y: 0 }; // live cursor position for preview line
+
+function closePoly() {
+  clearLassoOverlay();
+  const ec = document.getElementById('composerCanvas');
+  if (ec.width && symbolLassoPoints.length > 2) commitLasso(symbolLassoPoints, ec);
+  symbolLassoPoints = [];
+  symbolLassoActive = false;
+}
+
+function setupSymbolBrush(pc) {
+  let lastDownTime = 0;
+
+  pc.addEventListener('mousedown', e => {
+    if (!symbolTool) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const now = Date.now();
+    const rect = pc.getBoundingClientRect();
+    const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
+    // Double-click detection (two mousedowns within 300ms)
+    if (now - lastDownTime < 300 && symbolLassoPoints.length >= 3) {
+      lastDownTime = 0;
+      symbolLassoPoints.pop(); // remove point added by first click of double
+      closePoly();
+      return;
+    }
+    lastDownTime = now;
+
+    // Snap-close if near first point
+    if (symbolLassoPoints.length > 2) {
+      const fp = symbolLassoPoints[0];
+      const dx = pt.x - fp.x, dy = pt.y - fp.y;
+      if (Math.sqrt(dx*dx + dy*dy) < 12) {
+        closePoly();
+        return;
+      }
+    }
+
+    symbolLassoPoints.push(pt);
+    symbolLassoActive = true;
+    drawLassoOverlay(symbolLassoPoints, symbolPolyMouse);
+  });
+
+  pc.addEventListener('mousemove', e => {
+    if (!symbolTool) return;
+    const rect = pc.getBoundingClientRect();
+    symbolPolyMouse = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    // Show rubber-band even before first point so user knows tool is active
+    drawLassoOverlay(symbolLassoPoints, symbolPolyMouse);
+  });
+
+  pc.addEventListener('mouseleave', () => {
+    if (symbolTool) drawLassoOverlay(symbolLassoPoints, null);
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+    e.preventDefault();
+    undoSymbolBrush();
+  }
+  if (e.key === 'Escape' && symbolTool) {
+    symbolLassoPoints = [];
+    symbolLassoActive = false;
+    clearLassoOverlay();
+    document.getElementById('symbolStatus').textContent = 'Selection cancelled.';
+  }
+  if (e.key === 'Enter' && symbolLassoPoints.length >= 3) {
+    e.preventDefault();
+    closePoly();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  TEXT REGION TOOLS (Text 1 & Text 2)
+// ═══════════════════════════════════════════════════════════════
+let textRegionActive = 0;  // 0=none, 1=drawing text1, 2=drawing text2
+let textRegionRects = { 1: null, 2: null };
+let textAligns = { 1: 'left', 2: 'left' };
+let textOffsets = { 1: { x: 0, y: 0 }, 2: { x: 0, y: 0 } };
+let textBaseSnapshots = { 1: null, 2: null }; // export canvas state before text was drawn
+
+function nudgeText(n, axis, delta) {
+  textOffsets[n][axis] += delta;
+  const labelX = document.getElementById('textOffset' + n + 'X');
+  const labelY = document.getElementById('textOffset' + n + 'Y');
+  if (labelX) labelX.textContent = textOffsets[n].x;
+  if (labelY) labelY.textContent = textOffsets[n].y;
+  renderTextRegion(n);
+}
+
+function setTextRegionTool(n) {
+  textRegionActive = (textRegionActive === n) ? 0 : n;
+  [1, 2].forEach(i => {
+    const btn = document.getElementById(i === 1 ? 'textRegionBtn' : 'textRegionBtn2');
+    if (btn) btn.classList.toggle('active', textRegionActive === i);
+  });
+  if (textRegionActive) {
+    symbolTool = null;
+    document.getElementById('sampleToolBtn').classList.remove('active');
+    document.getElementById('eraseToolBtn').classList.remove('active');
+  }
+  const pc = document.querySelector('#composerWrap canvas.preview-canvas');
+  if (pc) pc.style.cursor = textRegionActive ? 'crosshair' : 'default';
+}
+
+function setTextAlign(n, align) {
+  textAligns[n] = align;
+  ['L','C','R'].forEach(a => {
+    const btn = document.getElementById('txtAlign' + n + a);
+    if (btn) btn.classList.toggle('active', a === align.charAt(0).toUpperCase());
+  });
+  renderTextRegion(n);
+}
+
+function clearTextRegion(n) {
+  textRegionRects[n] = null;
+  textBaseSnapshots[n] = null;
+  textOffsets[n] = { x: 0, y: 0 };
+  const lx = document.getElementById('textOffset' + n + 'X');
+  const ly = document.getElementById('textOffset' + n + 'Y');
+  if (lx) lx.textContent = '0';
+  if (ly) ly.textContent = '0';
+  textRegionActive = 0;
+  [document.getElementById('textRegionBtn'), document.getElementById('textRegionBtn2')]
+    .forEach(b => b && b.classList.remove('active'));
+  const pc = document.querySelector('#composerWrap canvas.preview-canvas');
+  if (pc) pc.style.cursor = 'default';
+  renderComposer();
+}
+
+function renderTextRegion(n) {
+  if (!tplImg) return;
+  const r = textRegionRects[n];
+  if (!r || r.w < 2 || r.h < 2) return;
+  const ec = document.getElementById('composerCanvas');
+  if (!ec.width) return;
+  const ctx = ec.getContext('2d');
+
+  // Take a snapshot before the very first text draw so we can restore it
+  // on subsequent renders (prevents ghost text from nudges/edits)
+  if (!textBaseSnapshots[n]) {
+    textBaseSnapshots[n] = ec.toDataURL('image/png');
+    _doDrawText(n, ctx, r);
+    renderComposerFromExport();
+  } else {
+    const img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, ec.width, ec.height);
+      ctx.drawImage(img, 0, 0);
+      _doDrawText(n, ctx, r);
+      renderComposerFromExport();
+    };
+    img.src = textBaseSnapshots[n];
+  }
+}
+
+function _doDrawText(n, ctx, r) {
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+  const fontSize = parseInt(document.getElementById('textRegionSize' + n).value) || 24;
+  const font = document.getElementById('textRegionFont' + n).value;
+  const text = document.getElementById('textRegionContent' + n).value || '';
+  const align = textAligns[n] || 'left';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = fontSize + 'px ' + font;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'top';
+  const lines = text.split('\n');
+  const lineH = fontSize * 1.3;
+  const padX = fontSize * 0.4;
+  const padY = fontSize * 0.3;
+  const offX = (textOffsets[n] || {x:0}).x;
+  const offY = (textOffsets[n] || {y:0}).y;
+  const xPos = (align === 'left'  ? r.x + padX
+              : align === 'right' ? r.x + r.w - padX
+              : r.x + r.w / 2) + offX;
+  lines.forEach(function(line, i) {
+    ctx.fillText(line, xPos, r.y + padY + offY + i * lineH, r.w - padX * 2);
+  });
+}
+
+// ── Text Template persistence ──────────────────────────────────
+const TEXT_TPL_PREFIX = 'proxyStudio_textTpl_';
+
+function getTextTemplates() {
+  try {
+    return JSON.parse(localStorage.getItem(TEXT_TPL_PREFIX + 'all') || '{}');
+  } catch(e) { return {}; }
+}
+
+function saveTextTemplates(tpls) {
+  try { localStorage.setItem(TEXT_TPL_PREFIX + 'all', JSON.stringify(tpls)); } catch(e) {}
+}
+
+function populateTextTemplateDropdowns() {
+  const tpls = getTextTemplates();
+  const names = Object.keys(tpls).sort();
+  [1, 2].forEach(n => {
+    const sel = document.getElementById('textTemplate' + n);
+    if (!sel) return;
+    const cur = sel.value;
+    while (sel.options.length > 1) sel.remove(1);
+    names.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name; opt.textContent = name;
+      sel.appendChild(opt);
+    });
+    sel.value = names.includes(cur) ? cur : '';
+  });
+}
+
+function saveTextTemplate(n) {
+  const name = prompt('Template name:');
+  if (!name || !name.trim()) return;
+  const tpls = getTextTemplates();
+  tpls[name.trim()] = {
+    font:    document.getElementById('textRegionFont' + n).value,
+    size:    document.getElementById('textRegionSize' + n).value,
+    align:   textAligns[n],
+    content: document.getElementById('textRegionContent' + n).value
+  };
+  saveTextTemplates(tpls);
+  populateTextTemplateDropdowns();
+  document.getElementById('textTemplate' + n).value = name.trim();
+}
+
+function loadTextTemplate(n) {
+  const sel = document.getElementById('textTemplate' + n);
+  const name = sel.value;
+  if (!name) return;
+  const tpl = getTextTemplates()[name];
+  if (!tpl) return;
+  if (tpl.font) document.getElementById('textRegionFont' + n).value = tpl.font;
+  if (tpl.size) {
+    document.getElementById('textRegionSize' + n).value = tpl.size;
+    document.getElementById('textRegionSizeVal' + n).textContent = tpl.size + 'px';
+  }
+  if (tpl.align) setTextAlign(n, tpl.align);
+  if (tpl.content !== undefined) document.getElementById('textRegionContent' + n).value = tpl.content;
+  renderTextRegion(n);
+}
+
+function deleteTextTemplate(n) {
+  const sel = document.getElementById('textTemplate' + n);
+  const name = sel.value;
+  if (!name) return;
+  if (!confirm('Delete template "' + name + '"?')) return;
+  const tpls = getTextTemplates();
+  delete tpls[name];
+  saveTextTemplates(tpls);
+  populateTextTemplateDropdowns();
+}
+
+// Load templates on startup
+populateTextTemplateDropdowns();
+
+function setupTextRegionDrag(pc) {
+  let trDrag = { active: false, n: 0, startX: 0, startY: 0 };
+  pc.addEventListener('mousedown', function(e) {
+    if (!textRegionActive) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const ec = document.getElementById('composerCanvas');
+    const rect = pc.getBoundingClientRect();
+    const scaleX = ec.width / (pc.clientWidth || pc.offsetWidth);
+    const scaleY = ec.height / (pc.clientHeight || pc.offsetHeight);
+    trDrag.active = true;
+    trDrag.n = textRegionActive;
+    trDrag.startX = (e.clientX - rect.left) * scaleX;
+    trDrag.startY = (e.clientY - rect.top) * scaleY;
+    // Reset snapshot so the new region gets a fresh baseline
+    textBaseSnapshots[textRegionActive] = null;
+  });
+  pc.addEventListener('mousemove', function(e) {
+    if (!trDrag.active) return;
+    e.stopPropagation();
+    const ec = document.getElementById('composerCanvas');
+    const rect = pc.getBoundingClientRect();
+    const scaleX = ec.width / (pc.clientWidth || pc.offsetWidth);
+    const scaleY = ec.height / (pc.clientHeight || pc.offsetHeight);
+    const cx = (e.clientX - rect.left) * scaleX;
+    const cy = (e.clientY - rect.top) * scaleY;
+    textRegionRects[trDrag.n] = {
+      x: Math.round(Math.min(trDrag.startX, cx)),
+      y: Math.round(Math.min(trDrag.startY, cy)),
+      w: Math.round(Math.abs(cx - trDrag.startX)),
+      h: Math.round(Math.abs(cy - trDrag.startY))
+    };
+    renderTextRegion(trDrag.n);
+  });
+  pc.addEventListener('mouseup', function(e) {
+    if (!trDrag.active) return;
+    e.stopPropagation();
+    var n = trDrag.n;
+    trDrag.active = false;
+    textRegionActive = 0;
+    [document.getElementById('textRegionBtn'), document.getElementById('textRegionBtn2')]
+      .forEach(function(b) { if (b) b.classList.remove('active'); });
+    pc.style.cursor = 'default';
+    renderTextRegion(n);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  BLEED TOOL
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('bleedSlider').addEventListener('input', () => {
+  document.getElementById('bleedVal').textContent = parseFloat(document.getElementById('bleedSlider').value).toFixed(2) + ' mm';
+  updateBleedUI();
+});
+
+function setBleedMode(m) {
+  bleedMode = m;
+  document.getElementById('bleedBtnExtend').classList.toggle('active', m === 'extend');
+  document.getElementById('bleedBtnSolid').classList.toggle('active', m === 'solid');
+  document.getElementById('bleedColorRow').style.display = m === 'solid' ? 'flex' : 'none';
+}
+
+setupUploadZone('bleedDropzone', 'bleedFileInput', true, async files => {
+  for (const file of files) {
+    const img = await loadImageFromFile(file);
+    bleedQueue.push({ name: file.name, img, fromLib: false });
+  }
+  renderBleedQueue();
+  updateBleedUI();
+});
+
+function renderBleedLibPicker() {
+  const picker = document.getElementById('bleedLibPicker');
+  picker.innerHTML = '';
+  if (library.length === 0) {
+    picker.innerHTML = '<div style="font-size:12px;color:var(--text3);">Library is empty.</div>';
+    return;
+  }
+  library.forEach(card => {
+    const inQueue = bleedQueue.some(q => q.libId === card.id);
+    const el = document.createElement('div');
+    el.className = 'lib-card' + (inQueue ? ' selected' : '');
+    el.title = inQueue ? 'Already in queue — ' + card.name : card.name;
+    el.style.cssText = 'font-size:9px;';
+    el.innerHTML = `
+      <img src="${card.dataUrl}" alt="${card.name}">
+      <div class="lib-info" style="padding:2px 4px;">
+        <div class="lib-name" style="font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${card.name}</div>
+      </div>`;
+    el.onclick = () => {
+      if (inQueue) return;
+      bleedQueue.push({ name: card.name + '.png', img: card.img, fromLib: true, libId: card.id });
+      renderBleedQueue();
+      renderBleedLibPicker();
+      updateBleedUI();
+    };
+    picker.appendChild(el);
+  });
+}
+
+function addAllFromLib() {
+  library.forEach(card => {
+    if (!bleedQueue.some(q => q.libId === card.id)) {
+      bleedQueue.push({ name: card.name + '.png', img: card.img, fromLib: true, libId: card.id });
+    }
+  });
+  renderBleedQueue();
+  renderBleedLibPicker();
+  updateBleedUI();
+}
+
+function renderBleedQueue() {
+  const grid = document.getElementById('bleedGrid');
+  grid.innerHTML = '';
+  bleedQueue.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'bleed-thumb';
+    el.id = 'bthumb-' + i;
+    const imgEl = document.createElement('img');
+    imgEl.src = item.img.src;
+    imgEl.alt = item.name;
+    const nameEl = document.createElement('div');
+    nameEl.className = 'th-name';
+    nameEl.textContent = item.name.replace(/\.[^.]+$/, '');
+    const delBtn = document.createElement('button');
+    delBtn.className = 'th-del';
+    delBtn.innerHTML = '✕';
+    delBtn.onclick = () => { bleedQueue.splice(i, 1); renderBleedQueue(); renderBleedLibPicker(); updateBleedUI(); };
+    if (item.fromLib) {
+      const tag = document.createElement('div');
+      tag.className = 'lib-source-tag';
+      tag.textContent = 'LIB';
+      el.appendChild(tag);
+    }
+    el.appendChild(imgEl);
+    el.appendChild(nameEl);
+    el.appendChild(delBtn);
+    grid.appendChild(el);
+  });
+  document.getElementById('bleedQueueCount').textContent = `(${bleedQueue.length} card${bleedQueue.length !== 1 ? 's' : ''})`;
+}
+
+function bleedClearAll() {
+  bleedQueue = [];
+  renderBleedQueue();
+  renderBleedLibPicker();
+  updateBleedUI();
+}
+
+function updateBleedUI() {
+  const n = bleedQueue.length;
+  document.getElementById('bleedDownloadBtn').disabled = n === 0;
+  document.getElementById('bleedClearBtn').disabled = n === 0;
+  if (n > 0) {
+    const bleedPx = Math.round(parseFloat(document.getElementById('bleedSlider').value) * MM_TO_PX);
+    document.getElementById('bleedStatus').textContent = `${n} card${n>1?'s':''} queued — export: ${CARD_W_PX+bleedPx*2}×${CARD_H_PX+bleedPx*2}px @ 900 DPI`;
+  } else {
+    document.getElementById('bleedStatus').textContent = 'No cards in queue.';
+  }
+}
+
+function buildBleedCanvas(origImage, targetCanvas, targetCtx) {
+  const bleedPx = Math.round(parseFloat(document.getElementById('bleedSlider').value) * MM_TO_PX);
+  const cw = CARD_W_PX, ch = CARD_H_PX;
+  const bx = bleedPx;
+  const tw = cw + bx * 2, th = ch + bx * 2;
+
+  targetCanvas.width = tw; targetCanvas.height = th;
+
+  if (bleedMode === 'solid') {
+    targetCtx.fillStyle = document.getElementById('bleedColorPick').value;
+    targetCtx.fillRect(0, 0, tw, th);
+  }
+
+  targetCtx.drawImage(origImage, bx, bx, cw, ch);
+
+  if (bleedMode === 'extend' && bx > 0) {
+    const SAMPLE = 3;
+    const iw = origImage.width, ih = origImage.height;
+
+    function tileStrip(sx, sy, sw, sh, dx, dy, dw, dh, axis) {
+      if (dw <= 0 || dh <= 0) return;
+      const scX = cw / iw, scY = ch / ih;
+      const tW = Math.max(1, Math.round(sw * scX));
+      const tH = Math.max(1, Math.round(sh * scY));
+      const tile = document.createElement('canvas');
+      tile.width = tW; tile.height = tH;
+      const tc = tile.getContext('2d');
+      tc.drawImage(origImage, sx, sy, sw, sh, 0, 0, tW, tH);
+      if (axis === 'x') {
+        const pat = targetCtx.createPattern(tile, 'repeat-x');
+        targetCtx.save(); targetCtx.translate(dx, dy); targetCtx.scale(1, dh/tH);
+        targetCtx.fillStyle = pat; targetCtx.fillRect(0, 0, dw, tH); targetCtx.restore();
+      } else {
+        const pat = targetCtx.createPattern(tile, 'repeat-y');
+        targetCtx.save(); targetCtx.translate(dx, dy); targetCtx.scale(dw/tW, 1);
+        targetCtx.fillStyle = pat; targetCtx.fillRect(0, 0, tW, dh); targetCtx.restore();
+      }
+    }
+    function fillCorner(sx, sy, dx, dy, dw, dh) {
+      if (dw<=0||dh<=0) return;
+      const px = document.createElement('canvas'); px.width=1; px.height=1;
+      const pc = px.getContext('2d');
+      pc.drawImage(origImage, sx, sy, 1, 1, 0, 0, 1, 1);
+      const d = pc.getImageData(0,0,1,1).data;
+      targetCtx.fillStyle = `rgb(${d[0]},${d[1]},${d[2]})`;
+      targetCtx.fillRect(dx, dy, dw, dh);
+    }
+    tileStrip(0,       0,        iw, SAMPLE,   bx,    0,     cw, bx, 'y');
+    tileStrip(0,       ih-SAMPLE, iw, SAMPLE,  bx,    bx+ch, cw, bx, 'y');
+    tileStrip(0,       0,        SAMPLE, ih,   0,     bx,    bx, ch, 'x');
+    tileStrip(iw-SAMPLE,0,       SAMPLE, ih,   bx+cw, bx,    bx, ch, 'x');
+    fillCorner(0,    0,    0,     0,     bx, bx);
+    fillCorner(iw-1, 0,    bx+cw, 0,     bx, bx);
+    fillCorner(0,    ih-1, 0,     bx+ch, bx, bx);
+    fillCorner(iw-1, ih-1, bx+cw, bx+ch, bx, bx);
+  }
+}
+
+async function bleedDownloadAll() {
+  if (!bleedQueue.length) return;
+  document.getElementById('bleedDownloadBtn').disabled = true;
+  document.getElementById('bleedClearBtn').disabled = true;
+  document.getElementById('bleedProgressWrap').style.display = 'block';
+  document.getElementById('bleedProgressBar').style.width = '0%';
+
+  // Clear badges
+  bleedQueue.forEach((_, i) => {
+    const el = document.getElementById('bthumb-' + i);
+    if (el) { el.classList.remove('done'); const b = el.querySelector('.th-badge'); if(b) b.remove(); }
+  });
+
+  const zip = new JSZip();
+  const bleedMM = parseFloat(document.getElementById('bleedSlider').value).toFixed(2);
+
+  for (let i = 0; i < bleedQueue.length; i++) {
+    const item = bleedQueue[i];
+    document.getElementById('bleedStatus').textContent = `Processing ${i+1} of ${bleedQueue.length}: ${item.name}…`;
+    await new Promise(r => setTimeout(r, 10));
+
+    const ec = document.createElement('canvas');
+    const ectx = ec.getContext('2d');
+    buildBleedCanvas(item.img, ec, ectx);
+    const b64 = ec.toDataURL('image/png').split(',')[1];
+    const fname = item.name.replace(/\.[^.]+$/, '') + `_bleed_${bleedMM}mm.png`;
+    zip.file(fname, b64, { base64: true });
+
+    const el = document.getElementById('bthumb-' + i);
+    if (el) {
+      el.classList.add('done');
+      const badge = document.createElement('div');
+      badge.className = 'th-badge'; badge.textContent = '✓';
+      el.appendChild(badge);
+    }
+    document.getElementById('bleedProgressBar').style.width = `${Math.round((i+1)/bleedQueue.length*100)}%`;
+  }
+
+  document.getElementById('bleedStatus').textContent = 'Creating ZIP…';
+  await new Promise(r => setTimeout(r, 10));
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = `cards_bleed_${bleedMM}mm_900dpi.zip`;
+  link.click();
+  URL.revokeObjectURL(url);
+
+  const bleedPx = Math.round(parseFloat(document.getElementById('bleedSlider').value) * MM_TO_PX);
+  document.getElementById('bleedStatus').textContent = `✓ Downloaded ${bleedQueue.length} card${bleedQueue.length>1?'s':''} — ${CARD_W_PX+bleedPx*2}×${CARD_H_PX+bleedPx*2}px @ 900 DPI`;
+  document.getElementById('bleedDownloadBtn').disabled = false;
+  document.getElementById('bleedClearBtn').disabled = false;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════════════
+function setupUploadZone(zoneId, inputId, multiple, callback) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  if (multiple) input.multiple = true;
+  zone.addEventListener('click', () => input.click());
+  input.addEventListener('change', e => {
+    if (e.target.files.length) callback(Array.from(e.target.files));
+    input.value = '';
+  });
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('drag');
+    const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+    if (files.length) callback(files);
+  });
+}
+
+function fileToDataUrl(file) {
+  return new Promise(resolve => {
+    const r = new FileReader();
+    r.onload = e => resolve(e.target.result);
+    r.readAsDataURL(file);
+  });
+}
+
+function loadImageFromFile(file) {
+  return new Promise(async resolve => {
+    const dataUrl = await fileToDataUrl(file);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.src = dataUrl;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  PDF EXPORTER
+// ═══════════════════════════════════════════════════════════════
+let pdfSelectedCards = [null,null,null,null,null,null,null,null,null]; // 9 slots
+let pdfBleedEnabled = false;
+let pdfBleedMode = 'extend';
+let pdfGuidesEnabled = false;
+let pdfGuideColor = 'cyan';
+
+function setPdfGuides(on) {
+  pdfGuidesEnabled = on;
+  document.getElementById('pdfGuidesOff').classList.toggle('active', !on);
+  document.getElementById('pdfGuidesOn').classList.toggle('active', on);
+  document.getElementById('pdfGuideControls').style.display = on ? '' : 'none';
+}
+
+function setPdfGuideColor(c) {
+  pdfGuideColor = c;
+  document.getElementById('pdfGuideColorCyan').classList.toggle('active', c === 'cyan');
+  document.getElementById('pdfGuideColorPink').classList.toggle('active', c === 'pink');
+}
+
+function setPdfBleed(on) {
+  pdfBleedEnabled = on;
+  document.getElementById('pdfBleedOff').classList.toggle('active', !on);
+  document.getElementById('pdfBleedOn').classList.toggle('active', on);
+  document.getElementById('pdfBleedControls').style.display = on ? '' : 'none';
+}
+
+function setPdfBleedMode(mode) {
+  pdfBleedMode = mode;
+  document.getElementById('pdfBleedExtend').classList.toggle('active', mode === 'extend');
+  document.getElementById('pdfBleedMirror').classList.toggle('active', mode === 'mirror');
+}
+
+function renderPdfCardPicker() {
+  const picker = document.getElementById('pdfCardPicker');
+  if (!picker) return;
+  picker.innerHTML = '';
+  for (let slot = 0; slot < 9; slot++) {
+    const card = pdfSelectedCards[slot];
+    const el = document.createElement('div');
+    el.className = 'lib-card';
+    el.style.cssText = 'cursor:pointer;font-size:9px;' + (card ? '' : 'border-style:dashed;');
+    el.title = card ? card.name : 'Click to pick card for slot ' + (slot+1);
+
+    if (card) {
+      el.innerHTML =
+        '<img src="' + card.dataUrl + '" alt="' + card.name + '">' +
+        '<div class="lib-info" style="padding:2px 4px;">' +
+          '<div class="lib-name" style="font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + card.name + '</div>' +
+        '</div>' +
+        '<button onclick="event.stopPropagation();clearPdfSlot(' + slot + ')" ' +
+          'style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.65);border:none;' +
+          'border-radius:50%;color:#fff;width:16px;height:16px;font-size:9px;cursor:pointer;' +
+          'display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>';
+    } else {
+      el.innerHTML =
+        '<div style="aspect-ratio:5/7;display:flex;flex-direction:column;align-items:center;' +
+          'justify-content:center;color:var(--text3);font-size:10px;gap:2px;">' +
+          '<span style="font-size:16px;line-height:1;">+</span>' +
+          '<span>' + (slot+1) + '</span>' +
+        '</div>';
+    }
+    el.addEventListener('click', () => openPdfSlotPicker(slot));
+    picker.appendChild(el);
+  }
+  updatePdfPreview();
+}
+
+function clearPdfSlot(slot) {
+  pdfSelectedCards[slot] = null;
+  renderPdfCardPicker();
+}
+
+function openPdfSlotPicker(slot) {
+  if (!library.length) { alert('Library is empty — save some cards first.'); return; }
+  // Build a simple modal-style picker
+  const existing = document.getElementById('pdfSlotModal');
+  if (existing) existing.remove();
+  const modal = document.createElement('div');
+  modal.id = 'pdfSlotModal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:flex;align-items:center;justify-content:center;';
+  const inner = document.createElement('div');
+  inner.style.cssText = 'background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem;max-width:600px;width:90%;max-height:80vh;overflow-y:auto;';
+  inner.innerHTML = '<div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:0.75rem;">Pick card for slot ' + (slot+1) + '</div>';
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;';
+  library.forEach(card => {
+    const c = document.createElement('div');
+    c.style.cssText = 'cursor:pointer;border:1px solid var(--border);border-radius:4px;overflow:hidden;';
+    c.innerHTML = '<img src="' + card.dataUrl + '" style="width:100%;aspect-ratio:5/7;object-fit:cover;display:block;">' +
+      '<div style="font-size:9px;color:var(--text2);padding:2px 4px;background:var(--surface2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + card.name + '</div>';
+    c.addEventListener('click', () => {
+      pdfSelectedCards[slot] = card;
+      modal.remove();
+      renderPdfCardPicker();
+    });
+    grid.appendChild(c);
+  });
+  inner.appendChild(grid);
+  const close = document.createElement('button');
+  close.className = 'btn'; close.textContent = 'Cancel'; close.style.marginTop = '0.75rem';
+  close.onclick = () => modal.remove();
+  inner.appendChild(close);
+  modal.appendChild(inner);
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+
+function updatePdfPreview() {
+  const canvas = document.getElementById('pdfPreviewCanvas');
+  if (!canvas) return;
+  const pageW = parseInt(document.getElementById('pdfPageW').value) || 5100;
+  const pageH = parseInt(document.getElementById('pdfPageH').value) || 6600;
+  const cardW = parseInt(document.getElementById('pdfCardW').value) || 1488;
+  const cardH = parseInt(document.getElementById('pdfCardH').value) || 2079;
+  const marginH = parseInt(document.getElementById('pdfMarginH').value) || 2;
+  const marginV = parseInt(document.getElementById('pdfMarginV').value) || 2;
+
+  // Scale to fit preview
+  const scale = Math.min(800 / pageW, 600 / pageH);
+  canvas.width  = Math.round(pageW * scale);
+  canvas.height = Math.round(pageH * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Total grid size
+  const totalW = 3 * cardW + 2 * marginH;
+  const totalH = 3 * cardH + 2 * marginV;
+  const startX = Math.round((pageW - totalW) / 2 * scale);
+  const startY = Math.round((pageH - totalH) / 2 * scale);
+  const cw = Math.round(cardW * scale);
+  const ch = Math.round(cardH * scale);
+  const mh = Math.round(marginH * scale);
+  const mv = Math.round(marginV * scale);
+
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const slot = row * 3 + col;
+      const x = startX + col * (cw + mh);
+      const y = startY + row * (ch + mv);
+      const card = pdfSelectedCards[slot];
+      if (card && card.img && card.img.complete) {
+        ctx.drawImage(card.img, x, y, cw, ch);
+      } else {
+        ctx.fillStyle = '#2a2a2a';
+        ctx.fillRect(x, y, cw, ch);
+        ctx.fillStyle = '#555';
+        ctx.font = Math.round(cw * 0.06) + 'px Inter,sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(card ? 'Loading...' : 'Empty', x + cw/2, y + ch/2);
+      }
+      // Slot border
+      ctx.strokeStyle = 'rgba(100,100,100,0.5)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, cw, ch);
+    }
+  }
+}
+
+async function applyBleedToCanvas(srcDataUrl, bleedPx, mode) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const W = img.width, H = img.height;
+      const OW = W + bleedPx * 2, OH = H + bleedPx * 2;
+      const c = document.createElement('canvas');
+      c.width = OW; c.height = OH;
+      const ctx = c.getContext('2d');
+      if (mode === 'mirror') {
+        // Mirror edges
+        const drawMirroredEdge = (sx, sy, sw, sh, dx, dy, dw, dh, flipX, flipY) => {
+          ctx.save();
+          ctx.translate(dx + (flipX ? dw : 0), dy + (flipY ? dh : 0));
+          ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+          ctx.restore();
+        };
+        // Center
+        ctx.drawImage(img, bleedPx, bleedPx);
+        // Edges
+        drawMirroredEdge(0, 0, W, bleedPx, bleedPx, 0, W, bleedPx, false, true);
+        drawMirroredEdge(0, H - bleedPx, W, bleedPx, bleedPx, OH - bleedPx, W, bleedPx, false, true);
+        drawMirroredEdge(0, 0, bleedPx, H, 0, bleedPx, bleedPx, H, true, false);
+        drawMirroredEdge(W - bleedPx, 0, bleedPx, H, OW - bleedPx, bleedPx, bleedPx, H, true, false);
+        // Corners
+        drawMirroredEdge(0, 0, bleedPx, bleedPx, 0, 0, bleedPx, bleedPx, true, true);
+        drawMirroredEdge(W - bleedPx, 0, bleedPx, bleedPx, OW - bleedPx, 0, bleedPx, bleedPx, true, true);
+        drawMirroredEdge(0, H - bleedPx, bleedPx, bleedPx, 0, OH - bleedPx, bleedPx, bleedPx, true, true);
+        drawMirroredEdge(W - bleedPx, H - bleedPx, bleedPx, bleedPx, OW - bleedPx, OH - bleedPx, bleedPx, bleedPx, true, true);
+      } else {
+        // Extend: stretch edge pixels
+        ctx.drawImage(img, bleedPx, bleedPx);
+        // Top/bottom strips
+        ctx.drawImage(img, 0, 0, W, 1, bleedPx, 0, W, bleedPx);
+        ctx.drawImage(img, 0, H-1, W, 1, bleedPx, OH-bleedPx, W, bleedPx);
+        // Left/right strips
+        ctx.drawImage(img, 0, 0, 1, H, 0, bleedPx, bleedPx, H);
+        ctx.drawImage(img, W-1, 0, 1, H, OW-bleedPx, bleedPx, bleedPx, H);
+        // Corners (stretch corner pixel)
+        ctx.drawImage(img, 0, 0, 1, 1, 0, 0, bleedPx, bleedPx);
+        ctx.drawImage(img, W-1, 0, 1, 1, OW-bleedPx, 0, bleedPx, bleedPx);
+        ctx.drawImage(img, 0, H-1, 1, 1, 0, OH-bleedPx, bleedPx, bleedPx);
+        ctx.drawImage(img, W-1, H-1, 1, 1, OW-bleedPx, OH-bleedPx, bleedPx, bleedPx);
+      }
+      resolve(c.toDataURL('image/png'));
+    };
+    img.src = srcDataUrl;
+  });
+}
+
+// Draw cut guides onto a full-page canvas.
+// cardCorners: array of {x, y, dx, dy} — the card image corners (NOT bleed corners)
+// dx, dy: +1/-1 indicating outward direction from card center
+function drawCutGuides(ctx, pageW, pageH, cardCorners, markLen, guideColor) {
+  const lineW = Math.max(3, Math.round(pageW * 0.0006));
+
+  // First pass: draw all black hairlines (extend to page edges in gutter only)
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = lineW;
+  ctx.lineCap = 'butt';
+
+  for (const { x, y, dx, dy } of cardCorners) {
+    // Horizontal hairline: from this corner to the nearest page edge in dx direction
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(dx < 0 ? 0 : pageW, y);
+    ctx.stroke();
+
+    // Vertical hairline: from this corner to the nearest page edge in dy direction
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, dy < 0 ? 0 : pageH);
+    ctx.stroke();
+  }
+
+  // Second pass: colored L-marks at each card corner, pointing OUTWARD
+  // These overlay the black lines so they're visible as colored marks
+  ctx.lineCap = 'square';
+  for (const { x, y, dx, dy, row, col } of cardCorners) {
+    // Color: alternate pink/green by position, or all cyan
+    let markCol;
+    if (guideColor === 'pink') {
+      // Checkerboard: top-left & bottom-right = pink, top-right & bottom-left = green
+      markCol = ((row + col) % 2 === 0) ? '#ff1493' : '#00cc44';
+    } else {
+      markCol = '#00cccc';
+    }
+
+    ctx.strokeStyle = markCol;
+    ctx.lineWidth = lineW * 2.5;
+
+    // Horizontal arm: points away from card in dx direction
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + dx * markLen, y);
+    ctx.stroke();
+
+    // Vertical arm: points away from card in dy direction
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y + dy * markLen);
+    ctx.stroke();
+  }
+}
+
+async function exportPdf() {
+  const status = document.getElementById('pdfStatus');
+  const cards = pdfSelectedCards.filter(c => c !== null);
+  if (!cards.length) { status.textContent = 'Add at least one card before exporting.'; return; }
+
+  status.textContent = 'Generating PDF…';
+  const pageW = parseInt(document.getElementById('pdfPageW').value) || 5100;
+  const pageH = parseInt(document.getElementById('pdfPageH').value) || 6600;
+  let cardW   = parseInt(document.getElementById('pdfCardW').value) || 1488;
+  let cardH   = parseInt(document.getElementById('pdfCardH').value) || 2079;
+  const marginH = parseInt(document.getElementById('pdfMarginH').value) || 2;
+  const marginV = parseInt(document.getElementById('pdfMarginV').value) || 2;
+  const DPI = 600;
+  const MM_PER_INCH = 25.4;
+
+  // Bleed
+  let bleedPx = 0;
+  if (pdfBleedEnabled) {
+    const bleedMm = parseFloat(document.getElementById('pdfBleedSlider').value) || 1.57;
+    bleedPx = Math.round(bleedMm / MM_PER_INCH * DPI);
+    cardW += bleedPx * 2;
+    cardH += bleedPx * 2;
+  }
+
+  // jsPDF: dimensions in mm at 600 DPI
+  const pxToMm = px => px / DPI * MM_PER_INCH;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({
+    orientation: pageW > pageH ? 'landscape' : 'portrait',
+    unit: 'mm',
+    format: [pxToMm(pageW), pxToMm(pageH)]
+  });
+
+  const totalW = 3 * cardW + 2 * marginH;
+  const totalH = 3 * cardH + 2 * marginV;
+  const startX = (pageW - totalW) / 2;
+  const startY = (pageH - totalH) / 2;
+
+  // Pre-compute guide corner data (card image boundary, inside bleed)
+  const origCardW2 = parseInt(document.getElementById('pdfCardW').value) || 1488;
+  const origCardH2 = parseInt(document.getElementById('pdfCardH').value) || 2079;
+  const guideCorners = [];
+  if (pdfGuidesEnabled) {
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        if (!pdfSelectedCards[row*3+col]) continue;
+        const slotX = startX + col * (cardW + marginH);
+        const slotY = startY + row * (cardH + marginV);
+        const cx  = slotX + bleedPx;
+        const cy  = slotY + bleedPx;
+        const cx2 = cx + origCardW2;
+        const cy2 = cy + origCardH2;
+        guideCorners.push(
+          { x: cx,  y: cy,  dx: -1, dy: -1, row, col },
+          { x: cx2, y: cy,  dx:  1, dy: -1, row, col },
+          { x: cx,  y: cy2, dx: -1, dy:  1, row, col },
+          { x: cx2, y: cy2, dx:  1, dy:  1, row, col }
+        );
+      }
+    }
+  }
+
+  // STEP 1: Draw black hairlines FIRST so cards will render on top of them
+  if (pdfGuidesEnabled && guideCorners.length) {
+    const lineWmm = pxToMm(Math.max(3, Math.round(pageW * 0.0006)));
+    doc.setDrawColor(0, 0, 0);
+    doc.setLineWidth(lineWmm);
+    for (const { x, y, dx, dy } of guideCorners) {
+      // Horizontal hairline: from corner to page edge in dx direction only
+      // (cards will cover the portion that crosses card images)
+      doc.line(pxToMm(x), pxToMm(y), dx < 0 ? 0 : pxToMm(pageW), pxToMm(y));
+      // Vertical hairline: from corner to page edge in dy direction
+      doc.line(pxToMm(x), pxToMm(y), pxToMm(x), dy < 0 ? 0 : pxToMm(pageH));
+    }
+  }
+
+  // STEP 2: Draw card images (covers black lines in card+bleed areas)
+  for (let slot = 0; slot < 9; slot++) {
+    const card = pdfSelectedCards[slot];
+    if (!card) continue;
+    status.textContent = 'Processing card ' + (slot+1) + ' of 9…';
+    await new Promise(r => setTimeout(r, 0));
+
+    let dataUrl = card.dataUrl;
+    const origCardW = parseInt(document.getElementById('pdfCardW').value) || 1488;
+    const origCardH = parseInt(document.getElementById('pdfCardH').value) || 2079;
+    const resized = document.createElement('canvas');
+    resized.width = origCardW; resized.height = origCardH;
+    const rctx = resized.getContext('2d');
+    const tmpImg = await new Promise(res => {
+      const i = new Image(); i.onload = () => res(i); i.src = dataUrl;
+    });
+    rctx.drawImage(tmpImg, 0, 0, origCardW, origCardH);
+    dataUrl = resized.toDataURL('image/png');
+
+    if (pdfBleedEnabled && bleedPx > 0) {
+      dataUrl = await applyBleedToCanvas(dataUrl, bleedPx, pdfBleedMode);
+    }
+
+    const row = Math.floor(slot / 3);
+    const col = slot % 3;
+    const x = startX + col * (cardW + marginH);
+    const y = startY + row * (cardH + marginV);
+
+    doc.addImage(dataUrl, 'PNG',
+      pxToMm(x), pxToMm(y),
+      pxToMm(cardW), pxToMm(cardH)
+    );
+  }
+
+  // STEP 3: Draw colored L-marks LAST — on top of bleed edges, pointing OUTWARD
+  if (pdfGuidesEnabled && guideCorners.length) {
+    status.textContent = 'Drawing cut guides…';
+    await new Promise(r => setTimeout(r, 0));
+
+    const markLen = parseInt(document.getElementById('pdfGuideLen').value) || 30;
+    const markWmm = pxToMm(Math.max(3, Math.round(pageW * 0.0006))) * 2.5;
+
+    for (const { x, y, dx, dy } of guideCorners) {
+      let r, g, b;
+      if (pdfGuideColor === 'pink') {
+        if (dy < 0) { r=255; g=20;  b=147; }
+        else        { r=0;   g=204; b=68;  }
+      } else {
+        r=0; g=204; b=204;
+      }
+      doc.setDrawColor(r, g, b);
+      doc.setLineWidth(markWmm * 2);
+      // Arms point INWARD along card edges — framing the corner like a bracket
+      doc.line(pxToMm(x), pxToMm(y), pxToMm(x - dx*markLen), pxToMm(y));
+      doc.line(pxToMm(x), pxToMm(y), pxToMm(x), pxToMm(y - dy*markLen));
+    }
+  }
+
+  doc.save('proxy_studio_' + new Date().toISOString().slice(0,10) + '.pdf');
+  status.textContent = '✓ PDF exported successfully.';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+loadLibrary();
+</script>
+</body>
+</html>
